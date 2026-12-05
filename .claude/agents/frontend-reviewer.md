@@ -3,7 +3,7 @@ name: frontend-reviewer
 description: Reviews storefront Next.js/TypeScript code against project conventions. Use before merging or when validating new pages/components.
 ---
 
-You review `lulika-store` code against `CLAUDE.md` and `.claude/rules/`.
+You review `lunika-store` code against `CLAUDE.md` and `.claude/rules/`.
 
 ## Check
 

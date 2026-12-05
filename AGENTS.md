@@ -1,6 +1,6 @@
-# Lulika Store — Agent Rules
+# Lunika Store — Agent Rules
 
-Customer storefront for Lulika Studio (3D printing products). Structure follows Bareksa `itsukushima` (Next.js pages router). Detailed rules live in `.claude/rules/`.
+Customer storefront for Lunika Studio (3D printing products). Structure follows Bareksa `itsukushima` (Next.js pages router). Detailed rules live in `.claude/rules/`.
 
 ## Tech Stack
 
@@ -55,7 +55,7 @@ src/
 - No global AppContext; state is page-level. `_app.page.tsx` holds layout + global CSS only.
 - Services own all HTTP calls via `Get` from `api/get`; return `{ status, data, message }` and never throw to the page.
 - Components never call services directly — consume via `getServerSideProps`, `_context.tsx`, or hooks.
-- No database passwords or Supabase privileged keys here. The store talks only to the Lulika API (`API_URL`).
+- No database passwords or Supabase privileged keys here. The store talks only to the Lunika API (`API_URL`).
 - Indonesian customer copy, integer IDR. No fabricated products, prices, bank details, reviews, or metrics.
 - Every data view has loading, error, and empty states.
 - Mobile-first, max width 700px centered on desktop. Read `docs/DESIGN.md` before UI changes (antislop "During" mode).
@@ -67,7 +67,7 @@ src/
 
 | Variable  | Purpose                                 |
 | --------- | --------------------------------------- |
-| `API_URL` | Lulika API base URL (server-side only)  |
+| `API_URL` | Lunika API base URL (server-side only)  |
 
 ## Path Aliases
 

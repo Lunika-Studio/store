@@ -1,8 +1,8 @@
-# Lulika Store
+# Lunika Store
 
 Standalone Next.js application with Tailwind CSS 4 and shadcn/ui, with its own Git repository and Vercel project. No parent/sibling files are required.
 
-Git origin: https://github.com/Lulika-Studio/store.
+Git origin: https://github.com/Lunika-Studio/store.
 
 ```sh
 nvm use

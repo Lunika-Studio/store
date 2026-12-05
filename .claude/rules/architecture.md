@@ -15,7 +15,7 @@ Cart state (planned) is the first candidate for cross-page state — discuss bef
 
 ```
 getServerSideProps (index.page.tsx)
-  └── service (src/services/*.tsx)  ── Get (api/get) ──► Lulika API
+  └── service (src/services/*.tsx)  ── Get (api/get) ──► Lunika API
         └── props { data, error, filters }
               └── PageContextProvider (_context.tsx, may use hooks)
                     └── PageContent (_components/page-content.tsx)

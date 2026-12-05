@@ -6,7 +6,7 @@ import type { CatalogPageProps } from '@/types/catalog'
 import { getCatalogPageProps } from '@/services/catalog'
 
 const PageHome = (props: CatalogPageProps) => <PageContextProvider {...props}>
-  <Head><title>Lulika Studio | Produk 3D Printing</title></Head>
+  <Head><title>Lunika Studio | Produk 3D Printing</title></Head>
   <PageContent />
 </PageContextProvider>
 

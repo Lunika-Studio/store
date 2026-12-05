@@ -30,7 +30,7 @@ import PageContent from './_components/page-content'
 const Page<Name> = (props: <Name>PageProps) => (
   <PageContextProvider {...props}>
     <Head>
-      <title><Judul> | Lulika Studio</title>
+      <title><Judul> | Lunika Studio</title>
       <meta name="description" content="<Deskripsi>" />
     </Head>
     <PageContent />

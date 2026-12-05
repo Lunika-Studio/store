@@ -1,4 +1,4 @@
-# Lulika UI direction
+# Lunika UI direction
 
 Source: the user's shared brief: minimalist, playful, warm, modern, mobile-first commerce.
 
@@ -6,7 +6,7 @@ Reading this as: a small 3D-print product store for Indonesian shoppers, with wa
 
 - Warm ivory surfaces evoke a physical studio and keep product colors prominent. A fixed light theme matches this product-viewing context; do not distort product previews with a theme treatment.
 - Dark brown ink gives readable contrast on ivory. Terracotta is reserved for the main buying or recovery action.
-- Use a system rounded sans stack for friendly, readable small-screen forms without remote font requests. Header branding uses the user's original horizontal PNG from lulika-studio-logos.zip. Keep its #FDF6EE cream background and #433021 brown artwork; do not redraw the mark.
+- Use a system rounded sans stack for friendly, readable small-screen forms without remote font requests. Header branding uses the user's original horizontal PNG from lunika-studio-logos.zip. Keep its #FDF6EE cream background and #433021 brown artwork; do not redraw the mark.
 - Store width is 700px, centered. The initial screen is catalog-first, with a compact brand header, product search, and useful empty/error states. No marketing hero, invented collection, testimonial, or fake product shot.
 - Use generous space between the store introduction and inventory; tighter spacing connects fields and labels. Product grids are regular because equal products require comparison.
 - Soft asymmetric corners on the intro and empty-state panels echo the softened edges of printed desk objects. Inputs use smaller corners to remain visibly editable.

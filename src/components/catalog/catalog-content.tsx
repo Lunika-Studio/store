@@ -18,7 +18,7 @@ const CatalogContent = ({ catalog, error, filters, isLoading }: CatalogContentPr
 
   const hasFilter = Boolean(filters.search || filters.category)
   let inventory = <section className="my-6 rounded-[22px_6px_22px_6px] bg-secondary px-6 py-7">
-    <h2 className="mb-3 text-xl leading-snug font-bold tracking-tight">{hasFilter ? 'Belum ada produk yang cocok' : 'Rak Lulika sedang disiapkan'}</h2>
+    <h2 className="mb-3 text-xl leading-snug font-bold tracking-tight">{hasFilter ? 'Belum ada produk yang cocok' : 'Rak Lunika sedang disiapkan'}</h2>
     <p className="max-w-[44ch] text-muted-foreground">{hasFilter ? 'Coba kata kunci lain atau lihat semua produk.' : 'Produk akan tampil di sini setelah koleksi pertama tersedia.'}</p>
     {hasFilter && <Button className="mt-5 h-12 px-5" asChild><Link href={ROUTES.PRODUCTS}>Lihat semua produk</Link></Button>}
   </section>

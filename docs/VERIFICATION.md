@@ -21,7 +21,7 @@ Scope: current Next.js catalog shell with Tailwind CSS 4 and shadcn/ui. This is 
 - R-03 PASS: measured narrow viewports have no horizontal overflow; rendered input/buttons are 48px high.
 - R-17 PASS: no invented statistics.
 - R-18 PASS: no testimonials or invented people.
-- R-23 PASS: header uses the user-supplied Lulika horizontal logo; favicon comes from the original icon. No generated brand asset, avatar, or fake product image.
+- R-23 PASS: header uses the user-supplied Lunika horizontal logo; favicon comes from the original icon. No generated brand asset, avatar, or fake product image.
 - R-24 PASS: rendered navigation and recovery links resolve to implemented pages.
 - R-25 PASS: calculated contrast: muted #655447 on ivory 6.94:1, muted on beige 5.81:1, dark #36291f on beige 11.32:1, ivory on primary #9d3f27 6.37:1.
 - R-26 PASS: all controls visible in the current unavailable state have observed navigation or search behavior.

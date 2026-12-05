@@ -6,7 +6,7 @@ const PageLayout = ({ children }: { children: ReactNode }) => (
   <div className="mx-auto min-h-dvh max-w-[700px] bg-background pb-[calc(74px+env(safe-area-inset-bottom))]">
     <a className="absolute -top-24 left-3 z-10 bg-background p-3 focus:top-3" href="#konten">Lewati ke konten</a>
     <header className="flex items-center justify-between gap-4 bg-[#fdf6ee] px-[22px] py-4 min-[580px]:px-8">
-      <Link className="inline-flex min-h-11 shrink-0 rounded-sm hover:opacity-80 active:translate-y-px" href={ROUTES.HOME} aria-label="Lulika Studio, beranda"><img src="/brand/lulika-horizontal.png" alt="Lulika Studio" width={1474} height={560} className="h-auto w-40 min-[580px]:w-48" fetchPriority="high" /></Link>
+      <Link className="inline-flex min-h-11 shrink-0 rounded-sm hover:opacity-80 active:translate-y-px" href={ROUTES.HOME} aria-label="Lunika Studio, beranda"><img src="/brand/lunika-horizontal-header.png" alt="Lunika Studio" width={1420} height={430} className="h-auto w-40 min-[580px]:w-48" fetchPriority="high" /></Link>
       <span className="max-w-22 text-right text-xs text-muted-foreground min-[580px]:max-w-none">Dicetak untuk keseharian.</span>
     </header>
     <main id="konten" tabIndex={-1} className="px-[22px] pb-5 min-[580px]:px-8">{children}</main>

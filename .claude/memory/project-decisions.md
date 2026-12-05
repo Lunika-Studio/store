@@ -18,7 +18,7 @@
 - **Date:** 2026-12-05
 - **Status:** accepted
 - **Decision:** Use `pages/` with `_context.tsx` + `_components/`, `src/services`, `src/config`, `src/constants`
-- **Why:** Owner wants Lulika to match Bareksa Next.js projects
+- **Why:** Owner wants Lunika to match Bareksa Next.js projects
 - **Alternatives rejected:** App Router (`app/`)
 - **Applies to:** whole project
 

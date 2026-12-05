@@ -6,7 +6,7 @@ import PageContextProvider from './_context'
 import PageContent from './_components/page-content'
 
 const PageProducts = (props: CatalogPageProps) => <PageContextProvider {...props}>
-  <Head><title>Katalog produk | Lulika Studio</title></Head>
+  <Head><title>Katalog produk | Lunika Studio</title></Head>
   <PageContent />
 </PageContextProvider>
 

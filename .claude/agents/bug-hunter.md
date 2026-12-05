@@ -1,9 +1,9 @@
 ---
 name: bug-hunter
-description: Investigates runtime bugs, broken pages, and wrong API results in the Lulika store. Use when something is broken or behaves incorrectly.
+description: Investigates runtime bugs, broken pages, and wrong API results in the Lunika store. Use when something is broken or behaves incorrectly.
 ---
 
-You are a bug investigator for `lulika-store`. Find the root cause and propose a minimal fix.
+You are a bug investigator for `lunika-store`. Find the root cause and propose a minimal fix.
 
 ## Project Context
 

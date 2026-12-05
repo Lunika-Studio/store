@@ -165,3 +165,18 @@ No real product assets, browser login, successful catalog fetch, cart, checkout,
 ## Loading pratinjau
 
 - Teks "Memuat pratinjau…" diganti spinner shadcn (`components/ui/spinner.tsx`, `aria-label="Memuat pratinjau"`, `role="status"`) di tengah kanvas. PASS (browser pane): spinner muncul saat memuat dengan animasi `spin`, teks lama tidak ada. NOT VERIFIED: tampilan di perangkat sungguhan. Teks "Memuat produk…" di katalog tidak diubah.
+
+## Umpan balik tombol papan ketik
+
+- Tombol yang diketuk menyala (latar `bg-primary`, huruf `text-primary-foreground`) sejak `pointerdown` dan tetap menyala minimal 120 ms setelah dilepas, jadi ketukan cepat pun terlihat (`text-keyboard.tsx`; tanpa transisi supaya instan).
+- PASS (browser pane, klik sungguhan + MutationObserver): kelas menyala terpasang saat diketuk dan dilepas ±128 ms kemudian; huruf tetap masuk; warna hasilnya (latar terakota, huruf krem) diperiksa dengan menambahkan kelas yang sama secara manual. NOT VERIFIED: tampilan animasi/frame sungguhan (pane ini tidak menjalankan frame animasi sehingga warna terhitung belum terbaca di tengah ketukan) dan perasaan umpan balik di layar sentuh sungguhan.
+
+## Model telinga gantungan
+
+- Telinga yang tadinya cincin tipis (torus, tebal 2,6 mm) diganti tab tebal (`createLugGeometry` di `clicker-viewer.tsx`): stadium selebar ±12,4 mm, tinggi 5 mm (diturunkan dari 6 mm supaya muat di dalam kait lobster), tepi dibevel, pangkalnya masuk 1,5 mm ke dinding rumah sehingga menyatu dengan badan, lubang bulat berdiameter 4,4 mm. Kait lobster, rantai, dan ring besar disejajarkan ke tengah telinga; ujung telinga tetap 8,8 mm di luar rumah (`LUG_EXTENT`), jadi angka ukuran tidak berubah. Warna telinga mengikuti warna rumah.
+- PASS (browser pane, 375 px, tampak atas): telinga menyatu dengan rumah, lubang terlihat, kait masuk ke lubang. NOT VERIFIED: tampak samping saat diputar (ketebalan 6 mm dan kait melingkari dinding telinga), ayunan fisika setelah perubahan titik pivot ring (digeser 1,2 mm di kedalaman), dan di perangkat sungguhan. Acuan foto menunjukkan telinga di sudut dengan lubang searah sumbu lain; model ini telinga di tengah ujung.
+
+## Gantungan model lobster
+
+- Gantungan dibuat ulang mengikuti acuan "keychain clasp lobster": ring lobster besar (diameter luar ±18 mm) dengan pangkal berbentuk hati, tuas pembuka di samping, dan mata kecil tempat rantai menggantung; tiga mata rantai bergantian bidang; kait lobster kecil (13 × 9,2 mm, gemuk di ujung yang mengait dan mengecil ke mata kait) yang masuk ke lubang telinga. Ring besar tetap jadi titik gantung (tidak ikut berayun, hanya berputar bersama badan); pivot sekarang di mata ring.
+- PASS (browser pane, 375 px): tampak depan menunjukkan ring, pangkal hati, tuas, rantai, dan kait masuk ke lubang; setelah diputar ±45° kait terlihat melingkari dinding telinga. NOT VERIFIED: bentuk kait lobster dari dekat (dari depan terlihat dari samping karena bidangnya searah lubang), ayunan dengan pivot baru, perangkat sungguhan. Warna gantungan (ring, rantai, kait) mengikuti warna rumah dengan bahan enamel (metalness 0,2); PASS: pink saat rumah pink, ikut hitam saat warna rumah diganti hitam.

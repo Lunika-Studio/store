@@ -31,6 +31,19 @@ const MAX_SWING = 0.55
 const YAW_PER_PIXEL = 0.012
 const YAW_FRICTION = 2.6
 const DRAG_THRESHOLD = 8
+// Telinga gantungan: tab tebal yang menyatu dengan rumah, berlubang vertikal tempat kait lobster masuk.
+const LUG_RADIUS = 6.2
+const LUG_HOLE = 2.2
+const LUG_HEIGHT = 5
+const LUG_BEVEL = 0.8
+const LUG_OVERLAP = 1.5
+// Tinggi kait, rantai, dan ring di sumbu berdiri (tengah telinga); ring besar sedikit lebih rendah.
+const HARDWARE_Y = LUG_HEIGHT / 2
+// Kait lobster kecil (panjang 13 mm, lebar 9,2 mm) dan ring lobster besar (diameter luar ±18 mm), mengikuti gantungan acuan.
+const CLAW_HALF_LENGTH = 6.5
+const CLAW_HALF_WIDTH = 4.6
+const RING_RADIUS = 8
+const RING_DROP = 0.3
 
 interface Key { group: THREE.Group; offset: number; pressed: boolean }
 
@@ -60,6 +73,17 @@ const roundedBlock = (size: number, height: number, radius: number, bevel: numbe
   return geometry
 }
 
+// Kait lobster di bidang XY: lonjong yang lebih gemuk di ujung +x (sisi yang mengait ke telinga) dan mengecil ke arah mata kait.
+const lobsterClaw = (halfLength: number, halfWidth: number, tube: number) => {
+  const points: THREE.Vector3[] = []
+  for (let index = 0; index < 40; index += 1) {
+    const angle = (index / 40) * Math.PI * 2
+    const cos = Math.cos(angle)
+    points.push(new THREE.Vector3(halfLength * cos, halfWidth * Math.sin(angle) * (0.8 + 0.2 * cos), 0))
+  }
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, true), 96, tube, 12, true)
+}
+
 // Kurva lonjong berujung membulat di bidang XY untuk kait dan mata rantai.
 const stadium = (length: number, width: number, tube: number) => {
   const points: THREE.Vector3[] = []
@@ -70,6 +94,27 @@ const stadium = (length: number, width: number, tube: number) => {
     points.push(new THREE.Vector3(Math.sign(cos) * Math.abs(cos) ** 0.6 * (length / 2), Math.sign(sin) * Math.abs(sin) ** 0.6 * (width / 2), 0))
   }
   return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, true), 72, tube, 10, true)
+}
+
+// Telinga: stadium (pangkal melebur ke dinding rumah, ujung membulat) dengan lubang bulat, tepi dibevel supaya tidak tajam.
+// Dibangun di bidang XZ, tinggi di sumbu y dari 0 sampai LUG_HEIGHT; pusat lubang di titik asal, pangkal di sisi +x (arah rumah).
+const createLugGeometry = () => {
+  const radius = LUG_RADIUS - LUG_BEVEL
+  const base = LUG_EXTENT - LUG_RADIUS + LUG_OVERLAP
+  const shape = new THREE.Shape()
+  shape.moveTo(base, -radius)
+  shape.lineTo(0, -radius)
+  shape.absarc(0, 0, radius, -Math.PI / 2, (-3 * Math.PI) / 2, true)
+  shape.lineTo(base, radius)
+  shape.closePath()
+  // Bevel menyempitkan lubang sebesar LUG_BEVEL, jadi lubang digambar lebih lebar.
+  shape.holes.push(new THREE.Path().absarc(0, 0, LUG_HOLE + LUG_BEVEL, 0, Math.PI * 2, false))
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: LUG_HEIGHT - LUG_BEVEL * 2, bevelEnabled: true, bevelThickness: LUG_BEVEL, bevelSize: LUG_BEVEL, bevelSegments: 4, curveSegments: 32,
+  })
+  geometry.translate(0, 0, LUG_BEVEL)
+  geometry.rotateX(-Math.PI / 2)
+  return geometry
 }
 
 const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus }: ClickerViewerProps) => {
@@ -122,7 +167,8 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus }: 
     const housingMaterial = new THREE.MeshStandardMaterial({ color: colorsRef.current.housingColor, roughness: 0.5 })
     const keyMaterial = new THREE.MeshStandardMaterial({ color: colorsRef.current.keyColor, roughness: 0.42 })
     const letterMaterial = new THREE.MeshStandardMaterial({ color: colorsRef.current.letterColor, roughness: 0.34 })
-    const metalMaterial = new THREE.MeshStandardMaterial({ color: '#cfd2d8', metalness: 1, roughness: 0.28 })
+    // Gantungan berlapis cat (enamel) dengan warna yang sama seperti rumah, jadi sedikit mengilap tapi tidak seperti logam polos.
+    const hardwareMaterial = new THREE.MeshStandardMaterial({ color: colorsRef.current.housingColor, metalness: 0.2, roughness: 0.32 })
     // Satu sel rumah = lantai + dinding berlubang; sel digandakan per tombol dan saling menempel.
     const ringShape = roundedRect(CELL, CELL, 6.5)
     ringShape.holes.push(new THREE.Path(roundedRect(POCKET, POCKET, 4.8).getPoints(10)))
@@ -132,11 +178,14 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus }: 
     wallGeometry.rotateX(-Math.PI / 2)
     wallGeometry.translate(0, FLOOR_HEIGHT, 0)
     const keyGeometry = roundedBlock(KEY_SIZE, KEY_HEIGHT, 6, 2.4)
-    const lugGeometry = new THREE.TorusGeometry(3.6, 1.3, 14, 40)
-    const clawGeometry = stadium(11, 5.2, 0.75)
+    const lugGeometry = createLugGeometry()
+    const clawGeometry = lobsterClaw(CLAW_HALF_LENGTH, CLAW_HALF_WIDTH, 0.8)
+    const eyeGeometry = new THREE.TorusGeometry(1.3, 0.5, 10, 28)
     const linkGeometry = stadium(6, 3.2, 0.45)
-    const ringGeometry = new THREE.TorusGeometry(8, 0.95, 14, 56)
+    const ringGeometry = new THREE.TorusGeometry(RING_RADIUS, 1.05, 16, 64)
+    const heartGeometry = new THREE.SphereGeometry(1, 24, 16)
     const leverGeometry = new THREE.BoxGeometry(3.4, 1, 1.2)
+    const triggerGeometry = new THREE.CapsuleGeometry(0.8, 3.6, 6, 12)
     const letterCache = new Map<string, THREE.BufferGeometry>()
 
     // Pohon objek: tilt (ayunan, sumbu dunia) -> orient (berdiri menghadap kamera) -> spin (putar di sumbu panjang) -> model.
@@ -199,8 +248,9 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus }: 
       return mesh
     }
 
-    // Cincin datar menyatu di rumah -> kait lobster kecil -> dua mata rantai -> ring lobster bulat.
-    // Bidang tiap bagian bergantian supaya saling mengait. Mengembalikan posisi pivot (ujung bawah ring besar) pada sumbu panjang.
+    // Telinga di rumah -> kait lobster (masuk ke lubang telinga) -> mata kait -> tiga mata rantai -> ring lobster besar
+    // (lingkaran dengan pangkal berbentuk hati, tuas pembuka di samping, dan mata kecil tempat rantai menggantung).
+    // Bidang tiap bagian bergantian supaya saling mengait. Mengembalikan posisi pivot (mata ring besar) pada sumbu panjang.
     const buildHardware = (endX: number) => {
       const hardware = new THREE.Group()
       hardware.rotation.y = -Math.PI / 2
@@ -209,30 +259,46 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus }: 
       staticHardware.rotation.y = -Math.PI / 2
       ringModel.add(staticHardware)
 
-      const y = 1.3
-      const lugX = endX - (LUG_EXTENT - 4.9)
-      const lug = addMesh(hardware, lugGeometry, housingMaterial, lugX, y, 0)
-      lug.rotation.x = Math.PI / 2
+      const y = HARDWARE_Y
+      const lugX = endX - (LUG_EXTENT - LUG_RADIUS)
+      addMesh(hardware, lugGeometry, housingMaterial, lugX, 0, 0)
 
-      const clawX = lugX - 3.6 + 1.5 - 5.5
-      addMesh(hardware, clawGeometry, metalMaterial, clawX, y, 0)
-      const clawLever = addMesh(hardware, leverGeometry, metalMaterial, clawX + 1.5, y + 3.1, 0)
-      clawLever.rotation.z = -0.3
+      // Ujung gemuk kait berada di dalam lubang dan melingkari dinding telinga di sisi luar lubang (bidang XY, searah lubang).
+      const clawX = lugX + 1.2 - CLAW_HALF_LENGTH
+      addMesh(hardware, clawGeometry, hardwareMaterial, clawX, y, 0)
+      const clawLever = addMesh(hardware, leverGeometry, hardwareMaterial, clawX + 1, y + CLAW_HALF_WIDTH * 0.85, 0)
+      clawLever.rotation.z = -0.25
+      const clawEyeX = clawX - CLAW_HALF_LENGTH - 1.1
+      const clawEye = addMesh(hardware, eyeGeometry, hardwareMaterial, clawEyeX, y, 0)
+      clawEye.rotation.x = Math.PI / 2
 
-      let previousLeft = clawX - 5.5
-      let centerX = 0
-      for (let index = 0; index < 2; index += 1) {
-        centerX = previousLeft - 1.5
-        const link = addMesh(hardware, linkGeometry, metalMaterial, centerX, y, 0)
-        if (index % 2 === 0) link.rotation.x = Math.PI / 2
-        previousLeft = centerX - 3
+      // Mata rantai pertama tegak lurus mata kait, berikutnya bergantian.
+      let rightEnd = clawEyeX + 0.6
+      let leftEnd = rightEnd
+      for (let index = 0; index < 3; index += 1) {
+        const centerX = rightEnd - 3
+        const link = addMesh(hardware, linkGeometry, hardwareMaterial, centerX, y, 0)
+        if (index % 2 === 1) link.rotation.x = Math.PI / 2
+        leftEnd = centerX - 3
+        rightEnd = leftEnd + 1.5
       }
-      const ringCenter = centerX - 8
-      const ring = addMesh(staticHardware, ringGeometry, metalMaterial, ringCenter, 1, 0)
+
+      // Mata ring besar mengait mata rantai terakhir (bidang menghadap kamera), lalu pangkal hati dan lingkaran besar.
+      const y2 = y - RING_DROP
+      const ringEyeX = leftEnd + 0.6
+      const ringEye = addMesh(staticHardware, eyeGeometry, hardwareMaterial, ringEyeX, y2, 0)
+      ringEye.rotation.x = Math.PI / 2
+      const baseX = ringEyeX - 3.2
+      const heart = addMesh(staticHardware, heartGeometry, hardwareMaterial, baseX + 1.1, y2, 0)
+      heart.scale.set(2.2, 1.35, 2.9)
+      const ringCenter = baseX - RING_RADIUS
+      const ring = addMesh(staticHardware, ringGeometry, hardwareMaterial, ringCenter, y2, 0)
       ring.rotation.x = Math.PI / 2
-      const gate = addMesh(staticHardware, leverGeometry, metalMaterial, ringCenter + 7.2, 1, 2.6)
-      gate.rotation.y = -0.9
-      return ringCenter + 8
+      // Tuas pembuka menonjol ke samping dekat pangkal, seperti ring lobster asli.
+      const trigger = addMesh(staticHardware, triggerGeometry, hardwareMaterial, baseX - 1.6, y2, 5.4)
+      trigger.rotation.x = Math.PI / 2
+      trigger.rotation.z = 0.9
+      return ringEyeX
     }
 
     const build = (value: string) => {
@@ -261,9 +327,9 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus }: 
       })
       const pivotZ = buildHardware(-width / 2)
       // Titik pivot (ujung bawah ring) menjadi asal koordinat dunia.
-      model.position.set(0, -1, -pivotZ)
+      model.position.set(0, -(HARDWARE_Y - RING_DROP), -pivotZ)
       ringModel.position.copy(model.position)
-      extents = { top: 18, bottom: width / 2 - pivotZ }
+      extents = { top: RING_RADIUS * 2 + 5.5, bottom: width / 2 - pivotZ }
 
       // Sedikit goyangan saat model baru terpasang, supaya terasa menggantung.
       swing.vz += 0.6
@@ -410,6 +476,7 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus }: 
     applyColorsRef.current = () => {
       keyMaterial.color.set(colorsRef.current.keyColor)
       housingMaterial.color.set(colorsRef.current.housingColor)
+      hardwareMaterial.color.set(colorsRef.current.housingColor)
       letterMaterial.color.set(colorsRef.current.letterColor)
     }
 
@@ -443,8 +510,8 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus }: 
       clickSound.src = ''
       clearModel()
       for (const geometry of letterCache.values()) geometry.dispose()
-      for (const material of [housingMaterial, keyMaterial, letterMaterial, metalMaterial]) material.dispose()
-      for (const geometry of [floorGeometry, wallGeometry, keyGeometry, lugGeometry, clawGeometry, linkGeometry, ringGeometry, leverGeometry]) geometry.dispose()
+      for (const material of [housingMaterial, keyMaterial, letterMaterial, hardwareMaterial]) material.dispose()
+      for (const geometry of [floorGeometry, wallGeometry, keyGeometry, lugGeometry, clawGeometry, eyeGeometry, linkGeometry, ringGeometry, heartGeometry, leverGeometry, triggerGeometry]) geometry.dispose()
       environment.dispose()
       pmrem.dispose()
       renderer.dispose()

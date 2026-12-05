@@ -52,6 +52,7 @@ src/
 
 ## Core Rules
 
+- **shadcn/ui first:** use shadcn/ui for every component; build custom ones only when shadcn has no equivalent. See `.claude/rules/conventions.md`.
 - No global AppContext; state is page-level. `_app.page.tsx` holds layout + global CSS only.
 - Services own all HTTP calls via `Get` from `api/get`; return `{ status, data, message }` and never throw to the page.
 - Components never call services directly — consume via `getServerSideProps`, `_context.tsx`, or hooks.

@@ -53,3 +53,23 @@ The message is Indonesian, user-facing, and never exposes internal errors.
 - Next.js pages router; route files end in `.page.tsx`
 - Dynamic segments use bracket folders (`produk/[slug]/index.page.tsx`)
 - Guest order pages (planned) must never put the order token in a URL that can leak (use path + `no-referrer`, avoid third-party scripts)
+
+## Product pages and customizers
+
+`/p/[slug]` (`pages/p/[slug]/`) renders every product. `getServerSideProps` loads the product through `src/services/product.tsx` (**dummy data for now**; replace the function body with `Get` to the product detail endpoint, the `Product` shape in `src/types/product.d.ts` stays). Unknown slug → 404.
+
+The page chooses the view:
+
+1. `product.hasCustomization` is true **and** the slug is listed in `src/components/molecules/preview/mapping.ts` (`{ slug, preview }`) → the customizer component registered under that `preview` key in `registry.ts` (e.g. the 3D preview).
+2. Otherwise → `DefaultProductView` (photo carousel, info, price, add to cart).
+
+H1 and description are rendered server-side for SEO in both cases.
+
+Add a customizable product:
+
+- Create `src/components/molecules/preview/<slug>/` with a default export `ComponentType<CustomizerProps>` (`{ product }`). It owns its own state, options, price estimate, and cart item.
+- Register it in `registry.ts` under its preview name (use `next/dynamic` with `ssr: false` for WebGL), then add `{ slug, preview }` to `mapping.ts`.
+- Product slug renamed? Only edit `slug` in its `mapping.ts` row; the preview name and component stay untouched.
+- Reuse the shared building blocks in `src/components/molecules/product/` (`ProductStage`, `ProductFooter`, `ProductDrawer`, `PhotoCarousel`) and `useStageVars` so layout, icons, drawers, and footer stay consistent.
+- Pricing config comes from the product (`price`, `customization`), never hard-coded in the component. Prices computed in the browser are estimates; the server must recompute at checkout.
+

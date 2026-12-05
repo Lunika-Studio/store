@@ -26,6 +26,7 @@ pages/                          # Next.js routes (root-level, not in src/)
     index.page.tsx              # "/produk"
     _context.tsx
     _components/page-content.tsx
+  p/[slug]/index.page.tsx       # "/p/:slug" → customizer (registry) or default photo view
 internals/
   api/get.ts                    # HTTP transport, imported as `api/get`
 src/
@@ -33,6 +34,8 @@ src/
     ui/                         # shadcn/ui primitives
     layout/                     # PageLayout
     catalog/, error/            # Reusable feature components
+    molecules/product/          # Shared product UI (stage, footer, drawer, photo carousel)
+    molecules/preview/          # Customizer per product slug (3D etc.) + registry.ts
   config/endpoints.ts           # Environment-level config (API_BASE_URL)
   constants/                    # endpoints.ts (API paths), url.ts (ROUTES)
   hooks/                        # Reusable hooks (useCatalog)

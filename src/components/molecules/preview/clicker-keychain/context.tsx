@@ -1,5 +1,5 @@
 import { useRouter } from 'next/router'
-import { createContext, useCallback, useContext, useMemo, useState, type ChangeEvent, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { ROUTES } from '@/constants/url'
 import type { Filament, Product } from '@/types/product'
@@ -18,7 +18,7 @@ const pickDefault = (filaments: Filament[], name: string, fallback: number) =>
   (filaments.find(item => item.name === name) ?? filaments[fallback] ?? filaments[0]).id
 export const filamentLabel = (filament: Filament) => `${filament.name} · ${filament.material}`
 
-const clean = (value: string) => value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, MAX_LENGTH)
+export const CHAR_PATTERN = /^[A-Za-z0-9]$/
 
 interface ClickerContextValue {
   product: Product
@@ -40,7 +40,8 @@ interface ClickerContextValue {
   setKeyColor: (filamentId: string) => void
   setHousingColor: (filamentId: string) => void
   setLetterColor: (filamentId: string) => void
-  handleTextChange: (event: ChangeEvent<HTMLInputElement>) => void
+  typeChar: (char: string) => void
+  deleteChar: () => void
   toggleTab: (tab: OptionTab) => void
   handleCta: () => void
 }
@@ -62,7 +63,11 @@ const ClickerProvider = ({ product, filaments, children }: { product: Product; f
   const [mode, setMode] = useState<ViewMode>('custom')
   const price = useMemo(() => clickerPrice(product, text.length), [product, text.length])
 
-  const handleTextChange = useCallback((event: ChangeEvent<HTMLInputElement>) => setText(clean(event.target.value)), [])
+  // Teks hanya berubah lewat dua fungsi ini (papan ketik di drawer atau papan ketik fisik), jadi selalu A–Z/0–9 dan maksimal MAX_LENGTH.
+  const typeChar = useCallback((char: string) => {
+    if (CHAR_PATTERN.test(char)) setText(current => current.length < MAX_LENGTH ? current + char.toUpperCase() : current)
+  }, [])
+  const deleteChar = useCallback(() => setText(current => current.slice(0, -1)), [])
   const toggleTab = useCallback((tab: OptionTab) => setActiveTab(current => current === tab ? null : tab), [])
   const closeDrawer = useCallback(() => setActiveTab(null), [])
   const toggleMode = useCallback(() => setMode(current => current === 'custom' ? 'photos' : 'custom'), [])
@@ -90,7 +95,7 @@ const ClickerProvider = ({ product, filaments, children }: { product: Product; f
 
   return <ClickerContext.Provider value={{
     product, filaments, text, keyFilament, housingFilament, letterFilament, keyColor: keyFilament.colorHex, housingColor: housingFilament.colorHex, letterColor: letterFilament.colorHex, status, activeTab, mode, price,
-    closeDrawer, toggleMode, setStatus, setKeyColor, setHousingColor, setLetterColor, handleTextChange, toggleTab, handleCta,
+    closeDrawer, toggleMode, setStatus, setKeyColor, setHousingColor, setLetterColor, typeChar, deleteChar, toggleTab, handleCta,
   }}>{children}</ClickerContext.Provider>
 }
 

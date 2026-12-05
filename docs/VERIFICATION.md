@@ -156,3 +156,12 @@ No real product assets, browser login, successful catalog fetch, cart, checkout,
 - Pilihan warna preview clicker sekarang dari `GET /v1/filaments` (`getServerSideProps` → `ProductPageProps.filaments`); daftar `COLORS` hardcoded dihapus. Pilihan disimpan per id filament, sehingga "Putih PLA" dan "Putih PETG" (hex sama) tidak ikut terpilih bersamaan. Keranjang menyimpan nama + jenis + hex (`Hijau Stabilo · PETG`).
 - PASS (lokal, API tiruan): drawer menampilkan 4 filament tiruan, tiap grup memilih independen, default Pink/Pink/Putih, item keranjang memuat nama·jenis dan hex. Tanpa filament aktif halaman jatuh ke tampilan foto (tanpa Teks/Warna), H1 tetap ada.
 - NOT VERIFIED: terhadap API + DB sungguhan; tampilan 375px untuk daftar swatch yang panjang (>11 warna); default Pink/Putih bergantung pada nama filament (jatuh ke filament pertama/kedua bila tidak ada).
+
+## Papan ketik di drawer Teks
+
+- Kolom nama sekarang hanya-baca (`readOnly`, `inputMode="none"`), jadi papan ketik bawaan ponsel tidak muncul dan tampilan tidak tergeser. Drawer memuat papan ketik sendiri (`text-keyboard.tsx`: angka 0–9, huruf A–Z, hapus; drawer Teks dan Warna punya tombol teks "Simpan" di kanan atas judul (menutup drawer; perubahan sudah berlaku langsung), drawer Info tanpa tombol di header dan ditutup dengan geser/ketuk overlay/Esc; `ProductDrawer` punya prop `action`: `close` (X, bawaan), `save`, `none`). Papan ketik fisik tetap bisa mengetik di kolom itu (huruf/angka, Backspace, Enter).
+- PASS (browser pane, 375 px): tata letak papan ketik muat; hapus semua karakter lalu mengetik; batas 10 karakter menonaktifkan tombol huruf; hapus nonaktif saat kosong; papan ketik fisik mengetik dan menghapus. NOT VERIFIED: di iPhone/Android sungguhan (apakah keyboard bawaan benar-benar tidak muncul dan tampilan tidak bergeser), dan keterjangkauan tombol (lebar tombol sekitar 31 px, tinggi 44 px).
+
+## Loading pratinjau
+
+- Teks "Memuat pratinjau…" diganti spinner shadcn (`components/ui/spinner.tsx`, `aria-label="Memuat pratinjau"`, `role="status"`) di tengah kanvas. PASS (browser pane): spinner muncul saat memuat dengan animasi `spin`, teks lama tidak ada. NOT VERIFIED: tampilan di perangkat sungguhan. Teks "Memuat produk…" di katalog tidak diubah.

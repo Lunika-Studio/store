@@ -4,6 +4,7 @@ import PhotoCarousel from '@/components/molecules/product/photo-carousel'
 import ProductFooter from '@/components/molecules/product/product-footer'
 import ProductStage from '@/components/molecules/product/product-stage'
 import { Button } from '@/components/ui/button'
+import { Spinner } from '@/components/ui/spinner'
 import { useStageVars } from '@/hooks/useStageVars'
 import type { CustomizerProps } from '@/types/product'
 import { formatCurrency } from '@/utils/number'
@@ -36,7 +37,7 @@ const Content = () => {
     >
       {isCustom && <ClickerViewer text={text} keyColor={keyColor} housingColor={housingColor} letterColor={letterColor} onStatus={setStatus} />}
       {!isCustom && <PhotoCarousel photos={product.photos} />}
-      {isCustom && status === 'loading' && <p className="absolute inset-0 grid place-items-center text-muted-foreground" role="status">Memuat pratinjau…</p>}
+      {isCustom && status === 'loading' && <div className="absolute inset-0 grid place-items-center"><Spinner className="size-8 text-muted-foreground" aria-label="Memuat pratinjau" /></div>}
       {isCustom && status === 'error' && <p className="absolute inset-0 grid place-items-center p-6 text-center text-destructive" role="alert">Pratinjau 3D belum bisa ditampilkan. Pastikan browser mendukung WebGL.</p>}
       {isCustom && status === 'ready' && !hasText && <p className="pointer-events-none absolute inset-0 grid place-items-center p-6 text-center text-muted-foreground">Ketik nama untuk melihat pratinjau.</p>}
     </ProductStage>

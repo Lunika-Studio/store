@@ -28,7 +28,7 @@ const DefaultProductView = ({ product }: { product: Product }) => {
       <PhotoCarousel photos={product.photos} />
     </ProductStage>
     <ProductFooter ref={footerRef} caption="Harga" priceText={formatCurrency(product.price)} ctaLabel="Tambah ke keranjang" onCta={handleAdd} />
-    <ProductDrawer open={infoOpen} onClose={() => setInfoOpen(false)} title={product.name} description="Keterangan produk.">
+    <ProductDrawer open={infoOpen} onClose={() => setInfoOpen(false)} title={product.name} description="Keterangan produk." action="none">
       <p className="text-sm text-muted-foreground">{product.description}</p>
     </ProductDrawer>
   </div>

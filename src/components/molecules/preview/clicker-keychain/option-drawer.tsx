@@ -4,7 +4,8 @@ import { Label } from '@/components/ui/label'
 import ProductDrawer from '@/components/molecules/product/product-drawer'
 import { cn } from '@/utils/classname'
 import { formatCurrency } from '@/utils/number'
-import { MAX_LENGTH, filamentLabel, useClickerContext } from './context'
+import { CHAR_PATTERN, MAX_LENGTH, filamentLabel, useClickerContext } from './context'
+import TextKeyboard from './text-keyboard'
 import type { Filament } from '@/types/product'
 
 interface SwatchGroupProps { label: string; value: Filament; filaments: Filament[]; onChange: (filamentId: string) => void }
@@ -19,11 +20,17 @@ const SwatchGroup = ({ label, value, filaments, onChange }: SwatchGroupProps) =>
 </div>
 
 const TextOption = () => {
-  const { text, handleTextChange, closeDrawer } = useClickerContext()
+  const { text, typeChar, deleteChar, closeDrawer } = useClickerContext()
   return <div>
-    <Label className="mb-2 flex items-baseline justify-between gap-3 font-bold" htmlFor="clicker-text">Nama<span className="text-sm font-normal text-muted-foreground">{text.length}/{MAX_LENGTH} karakter</span></Label>
-    <Input className="h-12 text-base uppercase" id="clicker-text" value={text} onChange={handleTextChange} maxLength={MAX_LENGTH} autoComplete="off" spellCheck={false} autoFocus placeholder="Ketik namamu" aria-describedby="clicker-text-help" onKeyDown={event => { if (event.key === 'Enter') closeDrawer() }} />
-    <p id="clicker-text-help" className="mt-2 text-sm text-muted-foreground">Hanya huruf A–Z dan angka 0–9.</p>
+    <Label className="sr-only" htmlFor="clicker-text">Nama</Label>
+    <Input className="h-12 text-base uppercase" id="clicker-text" value={text} readOnly inputMode="none" autoComplete="off" spellCheck={false} placeholder="Ketik namamu" aria-describedby="clicker-text-count" onKeyDown={event => {
+      // Kolom hanya-baca: papan ketik fisik tetap bisa mengetik lewat tombol, papan ketik layar lewat <TextKeyboard />.
+      if (event.key === 'Enter') closeDrawer()
+      else if (event.key === 'Backspace') deleteChar()
+      else if (!event.metaKey && !event.ctrlKey && !event.altKey && CHAR_PATTERN.test(event.key)) typeChar(event.key)
+    }} />
+    <p id="clicker-text-count" className="mt-2 text-right text-sm text-muted-foreground" aria-live="polite">{text.length}/{MAX_LENGTH} karakter</p>
+    <TextKeyboard />
   </div>
 }
 
@@ -51,7 +58,7 @@ const OptionDrawer = () => {
   const { product, activeTab, closeDrawer } = useClickerContext()
   const titles = { text: 'Teks', color: 'Warna', info: product.name } as const
   const tab = activeTab ?? 'info'
-  return <ProductDrawer open={activeTab !== null} onClose={closeDrawer} title={titles[tab]} description={DESCRIPTIONS[tab]}>
+  return <ProductDrawer open={activeTab !== null} onClose={closeDrawer} title={titles[tab]} description={DESCRIPTIONS[tab]} action={tab === 'info' ? 'none' : 'save'}>
     {activeTab === 'text' && <TextOption />}
     {activeTab === 'color' && <ColorOption />}
     {activeTab === 'info' && <InfoOption />}

@@ -4,16 +4,16 @@ import { Label } from '@/components/ui/label'
 import ProductDrawer from '@/components/molecules/product/product-drawer'
 import { cn } from '@/utils/classname'
 import { formatCurrency } from '@/utils/number'
-import { MAX_LENGTH, useClickerContext } from './context'
-import { COLORS, colorName } from './utils/colors'
+import { MAX_LENGTH, filamentLabel, useClickerContext } from './context'
+import type { Filament } from '@/types/product'
 
-interface SwatchGroupProps { label: string; value: string; onChange: (value: string) => void }
+interface SwatchGroupProps { label: string; value: Filament; filaments: Filament[]; onChange: (filamentId: string) => void }
 
-const SwatchGroup = ({ label, value, onChange }: SwatchGroupProps) => <div>
-  <p className="mb-2 flex items-baseline justify-between gap-3 font-bold">{label}<span className="text-sm font-normal text-muted-foreground">{colorName(value)}</span></p>
+const SwatchGroup = ({ label, value, filaments, onChange }: SwatchGroupProps) => <div>
+  <p className="mb-2 flex items-baseline justify-between gap-3 font-bold">{label}<span className="text-sm font-normal text-muted-foreground">{filamentLabel(value)}</span></p>
   <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
-    {COLORS.map(item => <Button key={item.value} className="size-11 rounded-full p-0 hover:bg-transparent" size="icon" variant="ghost" aria-label={`${label}: ${item.name}`} aria-pressed={value === item.value} title={item.name} onClick={() => onChange(item.value)}>
-      <span className={cn('size-9 rounded-full border border-black/15', value === item.value && 'ring-2 ring-primary ring-offset-2 ring-offset-background')} style={{ backgroundColor: item.value }} />
+    {filaments.map(item => <Button key={item.id} className="size-11 rounded-full p-0 hover:bg-transparent" size="icon" variant="ghost" aria-label={`${label}: ${filamentLabel(item)}`} aria-pressed={value.id === item.id} title={filamentLabel(item)} onClick={() => onChange(item.id)}>
+      <span className={cn('size-9 rounded-full border border-black/15', value.id === item.id && 'ring-2 ring-primary ring-offset-2 ring-offset-background')} style={{ backgroundColor: item.colorHex }} />
     </Button>)}
   </div>
 </div>
@@ -28,11 +28,11 @@ const TextOption = () => {
 }
 
 const ColorOption = () => {
-  const { keyColor, housingColor, letterColor, setKeyColor, setHousingColor, setLetterColor } = useClickerContext()
+  const { filaments, keyFilament, housingFilament, letterFilament, setKeyColor, setHousingColor, setLetterColor } = useClickerContext()
   return <div className="grid gap-5">
-    <SwatchGroup label="Warna keycap" value={keyColor} onChange={setKeyColor} />
-    <SwatchGroup label="Warna rumah" value={housingColor} onChange={setHousingColor} />
-    <SwatchGroup label="Warna huruf" value={letterColor} onChange={setLetterColor} />
+    <SwatchGroup label="Warna keycap" value={keyFilament} filaments={filaments} onChange={setKeyColor} />
+    <SwatchGroup label="Warna rumah" value={housingFilament} filaments={filaments} onChange={setHousingColor} />
+    <SwatchGroup label="Warna huruf" value={letterFilament} filaments={filaments} onChange={setLetterColor} />
   </div>
 }
 

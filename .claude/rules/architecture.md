@@ -56,7 +56,7 @@ The message is Indonesian, user-facing, and never exposes internal errors.
 
 ## Product pages and customizers
 
-`/p/[slug]` (`pages/p/[slug]/`) renders every product. `getServerSideProps` loads the product through `src/services/product.tsx` (**dummy data for now**; replace the function body with `Get` to the product detail endpoint, the `Product` shape in `src/types/product.d.ts` stays). Unknown slug → 404.
+`/p/[slug]` (`pages/p/[slug]/`) renders every product. `getServerSideProps` loads the product through `src/services/product.tsx`, which calls `GET /v1/products/:slug` on the API (price, `seoTitle`, `hasCustomization`, `customization`, photos). API 404 → page 404; other failures → error. The `Product` shape is in `src/types/product.d.ts`.
 
 The page chooses the view:
 

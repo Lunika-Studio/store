@@ -2,21 +2,31 @@ import { useRouter } from 'next/router'
 import { createContext, useCallback, useContext, useMemo, useState, type ChangeEvent, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { ROUTES } from '@/constants/url'
-import type { Product } from '@/types/product'
+import type { Filament, Product } from '@/types/product'
 import { addCartItem } from '@/utils/cart'
 import type { ViewerStatus } from './clicker-viewer'
-import { colorName } from './utils/colors'
 import { clickerPrice } from './utils/pricing'
 
 export const MAX_LENGTH = 10
 export type OptionTab = 'text' | 'color' | 'info'
 export type ViewMode = 'custom' | 'photos'
 
+/** Nama filament yang jadi pilihan awal bila ada; selain itu filament pertama/kedua dari daftar. */
+const DEFAULT_KEY = 'Pink'
+const DEFAULT_LETTER = 'Putih'
+const pickDefault = (filaments: Filament[], name: string, fallback: number) =>
+  (filaments.find(item => item.name === name) ?? filaments[fallback] ?? filaments[0]).id
+export const filamentLabel = (filament: Filament) => `${filament.name} · ${filament.material}`
+
 const clean = (value: string) => value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, MAX_LENGTH)
 
 interface ClickerContextValue {
   product: Product
+  filaments: Filament[]
   text: string
+  keyFilament: Filament
+  housingFilament: Filament
+  letterFilament: Filament
   keyColor: string
   housingColor: string
   letterColor: string
@@ -27,9 +37,9 @@ interface ClickerContextValue {
   closeDrawer: () => void
   toggleMode: () => void
   setStatus: (status: ViewerStatus) => void
-  setKeyColor: (value: string) => void
-  setHousingColor: (value: string) => void
-  setLetterColor: (value: string) => void
+  setKeyColor: (filamentId: string) => void
+  setHousingColor: (filamentId: string) => void
+  setLetterColor: (filamentId: string) => void
   handleTextChange: (event: ChangeEvent<HTMLInputElement>) => void
   toggleTab: (tab: OptionTab) => void
   handleCta: () => void
@@ -37,12 +47,16 @@ interface ClickerContextValue {
 
 const ClickerContext = createContext<ClickerContextValue | null>(null)
 
-const ClickerProvider = ({ product, children }: { product: Product; children: ReactNode }) => {
+const ClickerProvider = ({ product, filaments, children }: { product: Product; filaments: Filament[]; children: ReactNode }) => {
   const router = useRouter()
   const [text, setText] = useState('LUNIKA')
-  const [keyColor, setKeyColor] = useState('#ff7aa8')
-  const [housingColor, setHousingColor] = useState('#ff7aa8')
-  const [letterColor, setLetterColor] = useState('#f4f1ea')
+  const [keyId, setKeyColor] = useState(() => pickDefault(filaments, DEFAULT_KEY, 0))
+  const [housingId, setHousingColor] = useState(() => pickDefault(filaments, DEFAULT_KEY, 0))
+  const [letterId, setLetterColor] = useState(() => pickDefault(filaments, DEFAULT_LETTER, 1))
+  const byId = useCallback((id: string) => filaments.find(item => item.id === id) ?? filaments[0], [filaments])
+  const keyFilament = byId(keyId)
+  const housingFilament = byId(housingId)
+  const letterFilament = byId(letterId)
   const [status, setStatus] = useState<ViewerStatus>('loading')
   const [activeTab, setActiveTab] = useState<OptionTab | null>(null)
   const [mode, setMode] = useState<ViewMode>('custom')
@@ -65,17 +79,17 @@ const ClickerProvider = ({ product, children }: { product: Product; children: Re
       summary: `Teks: ${text}`,
       unitPrice: price,
       options: [
-        { label: 'Warna keycap', value: colorName(keyColor), color: keyColor },
-        { label: 'Warna rumah', value: colorName(housingColor), color: housingColor },
-        { label: 'Warna huruf', value: colorName(letterColor), color: letterColor },
+        { label: 'Warna keycap', value: filamentLabel(keyFilament), color: keyFilament.colorHex },
+        { label: 'Warna rumah', value: filamentLabel(housingFilament), color: housingFilament.colorHex },
+        { label: 'Warna huruf', value: filamentLabel(letterFilament), color: letterFilament.colorHex },
       ],
     })
     if (added) toast.success('Ditambahkan ke keranjang.', { action: { label: 'Lihat keranjang', onClick: () => void router.push(ROUTES.CART) } })
     else toast.error('Keranjang belum bisa menyimpan pesanan. Periksa pengaturan penyimpanan browser.')
-  }, [product, text, price, keyColor, housingColor, letterColor, router])
+  }, [product, text, price, keyFilament, housingFilament, letterFilament, router])
 
   return <ClickerContext.Provider value={{
-    product, text, keyColor, housingColor, letterColor, status, activeTab, mode, price,
+    product, filaments, text, keyFilament, housingFilament, letterFilament, keyColor: keyFilament.colorHex, housingColor: housingFilament.colorHex, letterColor: letterFilament.colorHex, status, activeTab, mode, price,
     closeDrawer, toggleMode, setStatus, setKeyColor, setHousingColor, setLetterColor, handleTextChange, toggleTab, handleCta,
   }}>{children}</ClickerContext.Provider>
 }

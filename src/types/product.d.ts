@@ -25,5 +25,15 @@ export interface Product {
   photos: ProductPhoto[]
 }
 
-export interface CustomizerProps { product: Product }
-export interface ProductPageProps { product: Product }
+/** Filament yang tersedia (warna + jenis), diisi admin di dashboard. */
+export interface Filament {
+  id: string
+  name: string
+  /** Warna heksadesimal huruf kecil, mis. `#f4f1ea`. */
+  colorHex: string
+  /** Jenis filament, mis. PLA atau PETG. */
+  material: string
+}
+
+export interface CustomizerProps { product: Product; filaments: Filament[] }
+export interface ProductPageProps { product: Product; filaments: Filament[] }

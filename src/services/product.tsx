@@ -1,27 +1,38 @@
+import axios from 'axios'
+import Get from 'api/get'
+import { API_ENDPOINTS } from '@/constants/endpoints'
 import type { ServiceResult } from '@/types/api'
-import type { Product } from '@/types/product'
+import type { Product, ProductCustomization, ProductPhoto } from '@/types/product'
 
-// DUMMY: data sementara sampai API produk tersedia. Ganti isi fungsi ini dengan `Get` ke
-// endpoint detail produk (misalnya GET /v1/catalog/products/:slug); bentuk `Product` tidak berubah.
-// Foto di bawah adalah foto contoh sementara, bukan produk Lunika.
-const DUMMY_PRODUCTS: Product[] = [
-  {
-    slug: 'clicker-keychain',
-    name: 'Clicker Keychain',
-    seoTitle: 'Gantungan Kunci Clicker Custom Nama',
-    description: 'Pesan gantungan kunci clicker custom nama dengan keycap huruf yang bisa diklik. Pilih warna keycap, rumah, dan huruf, lalu lihat pratinjau 3D-nya.',
-    price: 20000,
-    hasCustomization: true,
-    customization: { pricePerExtraCharacter: 5000 },
-    photos: [
-      { src: '/dummy/clicker-photo-1.webp', alt: 'Dua gantungan kunci clicker enam tombol: satu rumah putih dengan keycap kuning, pink, dan ungu bergambar cakar dan bunga, satu rumah pink dengan keycap putih', dummy: true },
-      { src: '/dummy/clicker-photo-2.webp', alt: 'Dua gantungan kunci clicker delapan tombol berbentuk batang cokelat: satu berwarna krem dan satu berwarna cokelat', dummy: true },
-    ],
-  },
-]
+interface ProductResponse {
+  slug: string
+  name: string
+  seoTitle: string
+  description: string
+  price: number
+  hasCustomization: boolean
+  customization: ProductCustomization | null
+  photos: ProductPhoto[]
+}
+
+const toProduct = (data: ProductResponse): Product => ({
+  slug: data.slug,
+  name: data.name,
+  seoTitle: data.seoTitle || undefined,
+  description: data.description,
+  price: data.price,
+  hasCustomization: data.hasCustomization,
+  customization: data.customization ?? undefined,
+  photos: data.photos,
+})
 
 // Mengembalikan `data: null` dengan `status: true` bila produk tidak ada (halaman 404), dan `status: false` bila gagal dimuat.
 export const getProduct = async (slug: string): Promise<ServiceResult<Product>> => {
-  const product = DUMMY_PRODUCTS.find(item => item.slug === slug) ?? null
-  return { status: true, data: product, message: '' }
+  try {
+    const data = await Get<ProductResponse>({ endpoint: API_ENDPOINTS.PRODUCT(slug) })
+    return { status: true, data: toProduct(data), message: '' }
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 404) return { status: true, data: null, message: '' }
+    return { status: false, data: null, message: 'Coba muat ulang beberapa saat lagi untuk melihat produk ini.' }
+  }
 }

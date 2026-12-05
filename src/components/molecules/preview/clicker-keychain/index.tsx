@@ -53,6 +53,6 @@ const Content = () => {
 
 // Komponen kustomisasi lengkap untuk produk "Clicker Keychain": pratinjau 3D yang menggantung, opsi teks dan warna,
 // harga, dan keranjang. Dipakai oleh registry pratinjau (`../registry.ts`) saat slug produk cocok.
-const ClickerKeychainPreview = ({ product }: CustomizerProps) => <ClickerProvider product={product}><Content /></ClickerProvider>
+const ClickerKeychainPreview = ({ product, filaments }: CustomizerProps) => <ClickerProvider product={product} filaments={filaments}><Content /></ClickerProvider>
 
 export default ClickerKeychainPreview

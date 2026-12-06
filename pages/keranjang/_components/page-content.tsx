@@ -34,6 +34,8 @@ const CartRow = ({ item, checked, onToggle }: CartRowProps) => {
         <p className="font-bold wrap-anywhere">{item.name}</p>
         {item.summary && <p className="text-sm text-muted-foreground wrap-anywhere">{item.summary}</p>}
       </div>
+      {/* Hapus di pojok kanan atas kartu, jauh dari tombol jumlah supaya tidak salah ketuk. */}
+      <Button className="-mt-1 -mr-1 size-8 shrink-0 [&_svg:not([class*='size-'])]:size-4" size="icon" variant="destructive" onClick={remove} aria-label={`Hapus ${item.name} dari keranjang`} title="Hapus"><Trash2 aria-hidden="true" /></Button>
     </div>
     <ul className="grid gap-0.5 text-sm text-muted-foreground" aria-label="Pilihan">
       {item.options.map(option => <li key={option.label} className="flex items-center gap-1.5">
@@ -43,13 +45,10 @@ const CartRow = ({ item, checked, onToggle }: CartRowProps) => {
     </ul>
     <div className="flex items-center justify-between gap-2">
       <p className="font-bold">{formatCurrency(item.unitPrice * item.quantity)}</p>
-      <div className="flex items-center gap-1">
-        <div className="flex items-center gap-1" role="group" aria-label={`Jumlah ${item.name}`}>
-          <Button className="size-8 [&_svg:not([class*='size-'])]:size-4" size="icon" variant="outline" onClick={() => change(item.quantity - 1)} disabled={item.quantity <= 1} aria-label="Kurangi jumlah"><Minus aria-hidden="true" /></Button>
-          <span className="min-w-6 text-center text-sm font-medium" aria-live="polite">{item.quantity}</span>
-          <Button className="size-8 [&_svg:not([class*='size-'])]:size-4" size="icon" variant="outline" onClick={() => change(item.quantity + 1)} disabled={item.quantity >= CART_MAX_QUANTITY} aria-label="Tambah jumlah"><Plus aria-hidden="true" /></Button>
-        </div>
-        <Button className="ml-1 size-8 [&_svg:not([class*='size-'])]:size-4" size="icon" variant="destructive" onClick={remove} aria-label={`Hapus ${item.name} dari keranjang`} title="Hapus"><Trash2 aria-hidden="true" /></Button>
+      <div className="flex items-center gap-1" role="group" aria-label={`Jumlah ${item.name}`}>
+        <Button className="size-8 [&_svg:not([class*='size-'])]:size-4" size="icon" variant="outline" onClick={() => change(item.quantity - 1)} disabled={item.quantity <= 1} aria-label="Kurangi jumlah"><Minus aria-hidden="true" /></Button>
+        <span className="min-w-6 text-center text-sm font-medium" aria-live="polite">{item.quantity}</span>
+        <Button className="size-8 [&_svg:not([class*='size-'])]:size-4" size="icon" variant="outline" onClick={() => change(item.quantity + 1)} disabled={item.quantity >= CART_MAX_QUANTITY} aria-label="Tambah jumlah"><Plus aria-hidden="true" /></Button>
       </div>
     </div>
   </li>

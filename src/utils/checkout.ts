@@ -41,3 +41,12 @@ export const readSavedAddress = (): CheckoutAddress | null => {
   return isAddress(value) ? value : null
 }
 export const saveAddress = (address: CheckoutAddress) => write(() => window.localStorage, ADDRESS_KEY, address)
+/** Menghapus alamat yang tersimpan di perangkat ini (berguna di perangkat bersama). Mengembalikan false bila penyimpanan tidak bisa diakses. */
+export const clearSavedAddress = (): boolean => {
+  try {
+    window.localStorage.removeItem(ADDRESS_KEY)
+    return true
+  } catch {
+    return false
+  }
+}

@@ -10,7 +10,7 @@ import { checkoutAttempt, clearCheckoutAttempt } from '@/utils/order'
 import { TURNSTILE_SITE_KEY } from './_components/turnstile'
 import { createOrder } from '@/services/order'
 import type { CreateOrderInput } from '@/types/order'
-import { readCheckoutSelection, readSavedAddress, saveAddress as persistAddress } from '@/utils/checkout'
+import { clearSavedAddress, readCheckoutSelection, readSavedAddress, saveAddress as persistAddress } from '@/utils/checkout'
 import { rateKey } from '@/utils/shipping'
 
 type RatesState =
@@ -29,6 +29,7 @@ interface CheckoutContextValue {
   saveAddress: (address: CheckoutAddress) => void
   editAddress: () => void
   cancelEditAddress: () => void
+  clearAddress: () => void
   setLocation: (point: GeoPoint) => void
   rates: RatesState
   retryRates: () => void
@@ -117,6 +118,12 @@ const PageContextProvider = ({ children }: { children: ReactNode }) => {
   }, [])
   const editAddress = useCallback(() => setEditingAddress(true), [])
   const cancelEditAddress = useCallback(() => setEditingAddress(false), [])
+  const clearAddress = useCallback(() => {
+    if (!clearSavedAddress()) toast.error('Alamat belum bisa dihapus. Periksa pengaturan penyimpanan browser.')
+    else toast.success('Alamat tersimpan di perangkat ini sudah dihapus.')
+    setAddress(null)
+    setEditingAddress(true)
+  }, [])
   const setLocation = useCallback((point: GeoPoint) => {
     setAddress(current => {
       if (!current) return current
@@ -147,7 +154,7 @@ const PageContextProvider = ({ children }: { children: ReactNode }) => {
   }, [canOrder,address,selectedRate,items,total,router,captchaToken])
 
   return <PageContext.Provider value={{
-    hydrated, items, count, subtotal, address, editingAddress, saveAddress, editAddress, cancelEditAddress, setLocation,
+    hydrated, items, count, subtotal, address, editingAddress, saveAddress, editAddress, cancelEditAddress, clearAddress, setLocation,
     rates, retryRates, selectedRate, selectRate, shipping, total, canOrder, isPlacingOrder, placeOrder, setCaptchaToken, registerCaptchaReset, captchaPending: Boolean(TURNSTILE_SITE_KEY) && captchaToken === null,
   }}>{children}</PageContext.Provider>
 }

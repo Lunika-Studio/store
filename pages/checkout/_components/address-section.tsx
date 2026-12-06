@@ -147,7 +147,7 @@ const AddressForm = () => {
 }
 
 const AddressSummary = () => {
-  const { address, editAddress, setLocation } = usePageContext()
+  const { address, editAddress, clearAddress, setLocation } = usePageContext()
   const [pinOpen, setPinOpen] = useState(false)
   if (!address) return null
   const { location } = address
@@ -164,6 +164,7 @@ const AddressSummary = () => {
       <Button className="h-10 flex-1" onClick={() => setPinOpen(true)}>{location ? 'Ubah titik rumah' : 'Tandai titik rumah'}</Button>
       <Button className="h-10 flex-1" onClick={editAddress}>Ubah alamat</Button>
     </div>
+    <button type="button" className="justify-self-start text-sm text-muted-foreground underline underline-offset-4" onClick={clearAddress}>Hapus alamat tersimpan di perangkat ini</button>
     <PinPicker open={pinOpen} onClose={() => setPinOpen(false)} value={location ?? null} address={address} onSave={point => { setLocation(point); setPinOpen(false) }} />
   </div>
 }

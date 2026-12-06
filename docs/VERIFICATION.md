@@ -300,3 +300,22 @@ Bagian di atas adalah log historis. Kunci Turnstile asli sudah terpasang di dev 
 
 - Atas permintaan pemilik, ganti isi PNG logo icon, vertical, horizontal dan horizontal-header pada URL /brand/ yang sama di store dan dashboard; tidak mengganti env. Versi transparan dibuat lewat imagegen dari logo asli dan diperiksa visual; PNG RGBA. Header baru 2170×725, atribut ukuran intrinsik disesuaikan.
 - PASS Chrome lokal: logo login memuat di URL lama dan menyatu dengan latar tanpa kotak krem. Belum deploy; URL live memakai file baru setelah deployment repo terkait.
+
+## Sinkronisasi handoff setelah push — 2026-12-06
+
+Perubahan sesi ini sudah didorong ke development: API e89dc25, dashboard cac45a1, store 1c33718. Keterangan “belum commit/push” pada log sebelumnya adalah riwayat saat pengujian. Pemeriksaan sebelum push: typecheck/build ketiga repo dan 126 tes API lulus. Deployment dev terpicu, tetapi kesiapan deployment terakhir belum diperiksa. Dokumen keamanan gabungan ada di [SECURITY.md](../../SECURITY.md); checklist belum semuanya selesai. Pembaruan dokumen ini belum commit/push.
+
+## Coming Soon melalui MAINTENANCE_MODE — 2026-12-06
+
+- Env server-only MAINTENANCE_MODE (contoh false di .env.example). Nilai true, tanpa membedakan kapital dan dengan trim spasi, mengganti beranda / menjadi Coming Soon dengan logo dan copy singkat. false/kosong menampilkan katalog biasa. SSR membaca env sebelum memanggil layanan katalog, response private/no-store. Mode ini hanya beranda, bukan pembatasan akses route lain atau endpoint checkout.
+- Saat aktif, beranda memakai layout Coming Soon tanpa header keranjang. Env boleh berbeda untuk Preview/Production; perubahan env Vercel perlu deployment baru. Tidak mengubah env remote maupun env lokal pengguna.
+- PASS: typecheck dan production build. PASS Chrome hasil production build: true di localhost:3003 dengan API_URL sengaja tidak tersedia tetap menampilkan Coming Soon; false di localhost:3004 menampilkan katalog dari data dev. Desktop dan viewport 390×844 diperiksa, logo termuat dan tidak ada overflow mobile; console error/warn kosong. Viewport dipulihkan, server uji dihentikan.
+- Tidak membuat data uji atau mengubah pesanan. Belum commit/push/deploy.
+
+## Domain store baru — 2026-12-06
+
+- Vercel store: dev.lunikastudio.com terhubung ke Preview branch development; lunikastudio.com terhubung ke Production tanpa redirect ke www. Kedua domain berstatus Valid Configuration dan HTTPS publik 200.
+- Hostinger DNS: CNAME dev ke ccc6cbe5f0c2cb0c.vercel-dns-017.com (TTL 300), A @ diubah dari 2.57.91.91 ke 216.198.79.1 (TTL 300), sesuai target project Vercel. MX, SPF, DKIM, DMARC dan record lain dipertahankan.
+- API env Vercel: STORE_URL Preview=https://dev.lunikastudio.com, Production=https://lunikastudio.com. API Preview e89dc25 di-redeploy dengan env terbaru, deployment EwuJAtHgH2AQ43SC9Tdakqg4NF7d Ready dan memakai alias dev-api. Env Production tersimpan untuk deployment berikutnya; tidak merilis aplikasi terbaru ke Production.
+- PASS Chrome: domain dev baru menampilkan katalog. Apex menampilkan deployment produksi lama (masih bertuliskan Lulika, katalog error), sehingga HTTPS 200 tidak berarti siap go-live. Domain store.lunikastudio.com tidak ditemukan pada daftar domain project. Domain dev-store lama masih alias untuk mempertahankan tautan/cookie pesanan lama selama transisi; belum dilepas.
+- Default STORE_URL pada source API, contoh env dan tes email disesuaikan; typecheck/build dan 126 tes lulus. Perubahan source/docs lokal belum commit/push. MAINTENANCE_MODE juga masih lokal, belum dipasang ke deployment.

@@ -69,6 +69,7 @@ src/
 | Variable  | Purpose                                 |
 | --------- | --------------------------------------- |
 | `API_URL` | Lunika API base URL (server-side only)  |
+| `MAINTENANCE_MODE` | Server-only; true shows Coming Soon on home, false/unset shows catalog |
 
 ## Path Aliases
 

@@ -5,7 +5,7 @@ import { ArrowLeft } from 'lucide-react'
 import { useCallback } from 'react'
 import { Button } from '@/components/ui/button'
 import { ROUTES } from '@/constants/url'
-import { formatCurrency } from '@/utils/number'
+import { formatCurrency, formatDuration } from '@/utils/number'
 import { usePageContext } from '../_context'
 import AddressSection from './address-section'
 import ShippingSection from './shipping-section'
@@ -38,7 +38,9 @@ const OrderSection = () => {
 }
 
 const SummarySection = () => {
-  const { subtotal, shipping, total } = usePageContext()
+  const { subtotal, shipping, total, shop } = usePageContext()
+  const codeText = shop ? `Kode unik Rp 1–${shop.uniqueCodeMax}` : 'Kode unik'
+  const deadline = shop ? `dalam ${formatDuration(shop.paymentWindowSeconds)}` : 'sebelum batas waktu pembayaran'
   return <section aria-labelledby="ringkasan-judul" className="rounded-md border bg-card p-3">
     <h2 className="mb-2 text-sm font-bold tracking-wide text-muted-foreground uppercase" id="ringkasan-judul">Ringkasan</h2>
     <dl className="grid gap-1 text-sm">
@@ -46,7 +48,7 @@ const SummarySection = () => {
       <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Ongkos kirim</dt><dd>{shipping === null ? 'Pilih ekspedisi dulu' : formatCurrency(shipping)}</dd></div>
       <div className="mt-1 flex justify-between gap-3 border-t pt-2 text-base font-bold"><dt>Total</dt><dd>{formatCurrency(total)}</dd></div>
     </dl>
-    <p className="mt-2 text-xs text-muted-foreground">Bayar dengan QRIS. Kode unik Rp 1–99 akan ditambahkan saat pesanan dibuat. Selesaikan pembayaran dalam 1 jam.</p>
+    <p className="mt-2 text-xs text-muted-foreground">Bayar dengan QRIS. {codeText} akan ditambahkan saat pesanan dibuat. Selesaikan pembayaran {deadline}.</p>
   </section>
 }
 

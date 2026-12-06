@@ -88,7 +88,7 @@ const PageContent = () => {
     statusMessage = "Pesanan selesai. Terima kasih sudah memesan di Lunika.";
   if (order.status === "expired")
     statusMessage =
-      "Batas pembayaran 1 jam sudah lewat. Pesanan ini tidak bisa dibayar lagi. Buat pesanan baru untuk melanjutkan.";
+      "Batas waktu pembayaran sudah lewat. Pesanan ini tidak bisa dibayar lagi. Buat pesanan baru untuk melanjutkan.";
   if (order.status === "cancelled")
     statusMessage =
       "Pesanan ini dibatalkan. Jika sudah membayar, hubungi admin untuk pemeriksaan.";
@@ -144,7 +144,7 @@ const PageContent = () => {
                 </p>
                 <p className="mt-1 text-center text-sm text-muted-foreground">
                   Termasuk kode unik +Rp{" "}
-                  {String(order.uniqueCode).padStart(2, "0")}. Bayar sesuai
+                  {order.uniqueCode}. Bayar sesuai
                   total, jangan dibulatkan.
                 </p>
                 {seconds > 0 && (

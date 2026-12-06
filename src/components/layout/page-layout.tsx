@@ -17,7 +17,7 @@ const PageLayout = ({ children, flush = false }: PageLayoutProps) => {
   return (
   <div className="mx-auto min-h-dvh max-w-[700px] bg-background">
     <a className="absolute -top-24 left-3 z-10 bg-background p-3 focus:top-3" href="#konten">Lewati ke konten</a>
-    <header id="site-header" className="flex items-center justify-between gap-4 bg-[#fdf6ee] px-[22px] py-4 min-[580px]:px-8">
+    <header id="site-header" className="flex items-center justify-between gap-4 bg-[#fdf6ee] px-4 py-4 min-[580px]:px-8">
       <Link className="inline-flex min-h-11 shrink-0 rounded-sm hover:opacity-80 active:translate-y-px" href={ROUTES.HOME} aria-label="Lunika Studio, beranda"><img src="/brand/lunika-horizontal-header.png" alt="Lunika Studio" width={1420} height={430} className="h-auto w-40 min-[580px]:w-48" fetchPriority="high" /></Link>
       <Button asChild className="relative size-11 shrink-0" size="icon" variant="ghost">
         <Link href={ROUTES.CART} aria-label={count > 0 ? `Keranjang, ${count} barang` : 'Keranjang'} title="Keranjang">
@@ -26,7 +26,7 @@ const PageLayout = ({ children, flush = false }: PageLayoutProps) => {
         </Link>
       </Button>
     </header>
-    <main id="konten" tabIndex={-1} className={flush ? 'px-[22px] min-[580px]:px-8' : 'px-[22px] pb-8 min-[580px]:px-8'}>{children}</main>
+    <main id="konten" tabIndex={-1} className={flush ? 'px-4 min-[580px]:px-8' : 'px-4 pb-8 min-[580px]:px-8'}>{children}</main>
   </div>
   )
 }

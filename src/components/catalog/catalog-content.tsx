@@ -36,7 +36,7 @@ const CatalogContent = ({ catalog, error, filters, isLoading }: CatalogContentPr
   </section>
 
   return <div aria-busy={isLoading}>
-    {catalog.categories.length > 0 && <nav className="-mx-[22px] my-4 flex gap-2 overflow-x-auto px-[22px] pb-1 min-[580px]:-mx-8 min-[580px]:px-8 [&_a]:shrink-0" aria-label="Kategori produk">
+    {catalog.categories.length > 0 && <nav className="-mx-4 my-4 flex gap-2 overflow-x-auto px-4 pb-1 min-[580px]:-mx-8 min-[580px]:px-8 [&_a]:shrink-0" aria-label="Kategori produk">
       <Button className="h-11" variant={!filters.category ? 'secondary' : 'outline'} asChild><Link aria-current={!filters.category ? 'page' : undefined} href={catalogHref({ ...filters, category: '', page: 1 })}>Semua</Link></Button>
       {catalog.categories.map(item => <Button key={item.id} className="h-11" variant={filters.category === item.id ? 'secondary' : 'outline'} asChild><Link aria-current={filters.category === item.id ? 'page' : undefined} href={catalogHref({ ...filters, category: item.id, page: 1 })}>{item.name}</Link></Button>)}
     </nav>}

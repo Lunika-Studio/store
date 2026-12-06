@@ -63,7 +63,7 @@ src/
 - Indonesian customer copy, integer IDR. No fabricated products, prices, bank details, reviews, or metrics.
 - Every data view has loading, error, and empty states.
 - Mobile-first, max width 700px centered on desktop. Read `docs/DESIGN.md` before UI changes (antislop "During" mode).
-- No third-party scripts on order pages (`/pesanan/*`, where the guest order token lives). The only exception is Cloudflare Turnstile, loaded just on `/checkout` by `pages/checkout/_components/turnstile.tsx`. Note the checkout attempt token sits in `sessionStorage` while placing an order, so keep this script's origin trusted and prefer a CSP limiting `script-src` to `challenges.cloudflare.com`. Never leak guest order tokens through referrers or URLs (`Referrer-Policy: no-referrer` is set).
+- No third-party scripts on order pages (`/pesanan/*`, where the guest order token lives). The only exception is Cloudflare Turnstile, loaded just on `/checkout` by `pages/checkout/_components/turnstile.tsx`. Note the checkout attempt token sits in `sessionStorage` while placing an order, so keep this script's origin trusted and prefer a CSP limiting `script-src` to `challenges.cloudflare.com`. Never leak guest order tokens through referrers or URLs (`Referrer-Policy: no-referrer` is set). Vercel Analytics (`@vercel/analytics` in `_app.page.tsx`) is served from the store's own origin (`/_vercel/insights`), so the CSP needs no new host; `beforeSend` masks `/pesanan/<nomor>` in the reported URL.
 - Default export for components/providers/pages; named export for hooks, utils, services, types.
 - No nested ternaries, no `any`, `async/await`, Tailwind only.
 

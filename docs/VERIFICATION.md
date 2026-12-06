@@ -239,3 +239,37 @@ No real product assets, browser login, successful catalog fetch, cart, checkout,
 - Pembaruan setelah uji dengan data RajaOngkir asli: pencarian lokasi mulai 4 huruf dengan jeda ketik 700 ms (hemat kuota hit); nama kurir dipersingkat (`courierLabel`: "Jalur Nugraha Ekakurir (JNE)" → "JNE") dan layanan dirapikan (`serviceLabel`: REGPACK → "Reg Pack", REG → "Reguler"); perkiraan "0 day" tampil "Tiba hari ini"; opsi tanpa perkiraan hari (J&T EZ) hanya menampilkan deskripsi. PASS: pemeriksaan fungsi `utils/shipping.ts` dengan data contoh asli. NOT VERIFIED di browser setelah perubahan ini dan dengan data asli lewat `/checkout`.
 
 - Kolom lokasi yang sudah dipilih dirapikan: dua baris ("Klender, Duren Sawit" tebal, "Jakarta Timur, DKI Jakarta · 13470" abu-abu) dengan tinggi, border, dan bayangan sejajar kolom lain, bukan satu baris huruf kapital panjang; nama wilayah dari provider diubah ke huruf judul dengan singkatan (DKI, DI, NTB, NTT) tetap kapital; hasil pencarian dan ringkasan alamat memakai format yang sama (`formatDestination`, `destinationLine` di `utils/shipping.ts`). PASS (browser pane, 375 px, API tiruan) dan pemeriksaan fungsi untuk 5 contoh wilayah. NOT VERIFIED: data lama di perangkat tanpa rincian wilayah (memakai label) di browser.
+
+## Home dan katalog langsung menampilkan produk (2026-12-06)
+
+- Atas permintaan pemilik karena produk masih sedikit: hapus pencarian di `/` dan `/produk`, serta judul/deskripsi katalog yang terlihat di `/produk`. H1 tetap tersedia untuk pembaca layar. Kategori dan kartu produk langsung tampil di bawah header.
+- PASS: typecheck dan build dengan Node 24.22.2. Browser lokal `/produk` dan `/`: kategori serta kedua produk tampil, judul/deskripsi/pencarian tidak terlihat; tautan logo dari katalog membuka home. Screenshot diperiksa pada viewport browser sekitar 495 px.
+- NOT VERIFIED: deploy dev/production, viewport lain, dan perangkat sentuh sungguhan. Tidak ada commit/push.
+
+## Checkout: accordion per kurir dan ruang outline (2026-12-06)
+
+- Layanan dikelompokkan berdasarkan kode kurir dengan nama kurir sebagai judul accordion shadcn/ui. Satu kurir terbuka pada satu waktu; kurir terpilih terbuka saat daftar dimuat. Header menampilkan layanan/harga terpilih, atau jumlah layanan dan harga terendah. Penanda Termurah/Tercepat tetap dihitung dari seluruh tarif.
+- Perbaikan dari screenshot pemilik: tambahkan padding atas 4 px pada isi accordion agar ring pilihan 2 px dan ring fokus 3 px tidak terpotong oleh overflow panel.
+- PASS: typecheck dan build Node 24.22.2. Screenshot pemilik memperlihatkan kelompok AnterAja dengan tiga layanan dan header SiCepat. NOT VERIFIED: browser oleh agen untuk interaksi accordion, perubahan total saat memilih layanan, dan outline setelah perbaikan.
+
+## Padding mobile 16 px (2026-12-06)
+
+- Padding horizontal header dan konten mobile dikurangi dari 22 menjadi 16 px. Margin negatif kategori dan area produk disesuaikan menjadi -16 px. Mulai lebar 580 px tetap 32 px.
+- PASS: typecheck, build, git diff --check. Browser home pada viewport 375 px: computed padding header/konten 16 px, document scrollWidth 375 px (tanpa overflow horizontal), kategori dan dua kartu tampil rapi. Viewport 1280 px: padding tetap 32 px. Override viewport dikembalikan setelah cek.
+- NOT VERIFIED: halaman checkout dan preview 3D setelah perubahan padding, perangkat sentuh sungguhan.
+
+## Tombol alamat checkout solid (2026-12-06)
+
+- Atas permintaan pemilik, tombol Tandai/Ubah titik rumah dan Ubah alamat memakai varian default solid terakota menggantikan outline. Ukuran dan aksi tetap sama.
+- NOT VERIFIED: tampilan kedua tombol di browser oleh agen setelah perubahan ini.
+- PASS: typecheck dan build dengan Node 24.22.2, serta git diff --check.
+
+## Pencarian tempat dan posisi awal peta checkout (2026-12-06)
+
+- Drawer Titik rumah memiliki pencarian manual (minimal 4 karakter), hasil berlabel, loading, error, dan hasil kosong. Pilihan hasil memindahkan pin; pembeli tetap dapat menggeser/mengetuk peta sebelum Simpan titik. Lokasi saya memakai tombol solid.
+- Pin tersimpan menjadi prioritas saat dibuka. Tanpa pin, area kelurahan/kecamatan + kota dari alamat tersimpan dicari untuk mengarahkan peta (zoom 14); alamat jalan, nama, dan WhatsApp tidak dikirim otomatis. Posisi area bukan pin terkonfirmasi: Simpan titik tetap nonaktif sampai pembeli memilih titik. Jika pencarian area gagal, peta dan geolocation tetap tersedia.
+- Perantara POST `/api/maps/search` menggunakan Photon (OpenStreetMap), membatasi hasil ke Indonesia dan 5 tempat, timeout 8 detik, cache memori 1 jam/maksimal 200 hasil per proses, jeda permintaan upstream 1 detik per proses. Kata pencarian berada di body, bukan URL toko; kunci cache di-hash. `PHOTON_API_URL` opsional untuk mengganti endpoint. Cache/pembatasan bersifat per instance, bukan global lintas serverless. Layanan publik Photon tidak menjamin ketersediaan atau cakupan alamat; atribusi ditampilkan dan kegagalan tidak menghalangi pemilihan pin manual.
+- PASS: parser dengan respons tiruan (koordinat terbalik, hanya Indonesia, koordinat tidak valid, duplikat, respons rusak/kosong); HTTP lokal 405/400, respons Photon asli untuk tempat publik Monumen Nasional Jakarta, dan pengambilan cache.
+- PASS browser 375 px pada halaman verifikasi sementara yang memakai komponen PinPicker asli: area Gambir/Jakarta Pusat ditemukan otomatis tanpa mengaktifkan Simpan titik; pencarian Monumen Nasional menampilkan tiga hasil; pilih hasil menghasilkan koordinat -6.17540, 106.82717 dan mengaktifkan Simpan titik; simpan lalu buka ulang mempertahankan titik; input dua karakter menunjukkan galat. Halaman verifikasi dihapus dan viewport dikembalikan setelah cek.
+- NOT VERIFIED: perangkat sentuh sungguhan, alamat rumah yang tidak tercatat OSM, kegagalan jaringan/timeout dalam browser, serta geolocation nyata. Uji penyimpanan di atas memakai state halaman verifikasi, bukan data pelanggan/localStorage checkout.
+- PASS akhir: typecheck dan production build Node 24.22.2 setelah halaman verifikasi dihapus; rute `/api/maps/search` masuk build. Tidak ada commit/push/deploy.

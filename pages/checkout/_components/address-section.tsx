@@ -151,10 +151,10 @@ const AddressSummary = () => {
     </div>
     <p className="flex items-center gap-1.5 text-sm text-muted-foreground"><MapPin className="size-4 shrink-0" aria-hidden="true" />{location ? 'Titik rumah sudah ditandai' : 'Titik rumah belum ditandai (opsional, membantu kurir menemukan rumah)'}</p>
     <div className="flex gap-2">
-      <Button className="h-10 flex-1" variant="outline" onClick={() => setPinOpen(true)}>{location ? 'Ubah titik rumah' : 'Tandai titik rumah'}</Button>
-      <Button className="h-10 flex-1" variant="outline" onClick={editAddress}>Ubah alamat</Button>
+      <Button className="h-10 flex-1" onClick={() => setPinOpen(true)}>{location ? 'Ubah titik rumah' : 'Tandai titik rumah'}</Button>
+      <Button className="h-10 flex-1" onClick={editAddress}>Ubah alamat</Button>
     </div>
-    <PinPicker open={pinOpen} onClose={() => setPinOpen(false)} value={location ?? null} onSave={point => { setLocation(point); setPinOpen(false) }} />
+    <PinPicker open={pinOpen} onClose={() => setPinOpen(false)} value={location ?? null} address={address} onSave={point => { setLocation(point); setPinOpen(false) }} />
   </div>
 }
 

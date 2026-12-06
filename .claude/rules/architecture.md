@@ -88,3 +88,7 @@ Bagian yang dipakai bersama ada di `src/components/molecules/preview/shared/`: `
 
 `/checkout` membaca barang terpilih dari `sessionStorage` (`utils/checkout.ts`) dan alamat dari `localStorage`. Pencarian lokasi dan tarif ongkir dipanggil dari browser ke `pages/api/shipping/*` (perantara Next.js ke API Lunika lewat `Get`/`Post` dari `api/get` dan `api/post`), karena `API_URL` hanya ada di server. Berat dihitung server dari produk (klien hanya mengirim slug dan jumlah); tarif disimpan di cache database API dan disegarkan harian. Harga di toko selalu perkiraan; total final dihitung ulang server saat pesanan dibuat (belum diimplementasikan).
 
+
+## Pencarian tempat di peta checkout
+
+Drawer `pin-picker.tsx` memakai `useMapSearch` untuk pencarian manual dan `useAddressMapCenter` untuk arah awal sekitar kelurahan/kecamatan + kota alamat tersimpan. Pin tersimpan selalu didahulukan; posisi hasil area tidak otomatis menjadi titik rumah. Hook memanggil `src/services/maps.tsx` ke POST `/api/maps/search`, yang meneruskan ke Photon dengan filter negara ID, cache memori terbatas, dan timeout. Endpoint provider dapat diganti lewat `PHOTON_API_URL` (server-only); data penerima dan alamat jalan tidak dikirim otomatis. Jika provider gagal, penandaan manual/geolocation tetap tersedia.

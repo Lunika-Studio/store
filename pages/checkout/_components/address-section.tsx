@@ -7,6 +7,7 @@ import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 import { searchDestinations } from '@/services/shipping'
 import type { CheckoutAddress, ShippingDestination } from '@/types/shipping'
+import { destinationLine, formatDestination } from '@/utils/shipping'
 import { usePageContext } from '../_context'
 import PinPicker from './pin-picker'
 
@@ -46,13 +47,19 @@ const DestinationField = ({ value, onChange }: { value: ShippingDestination | nu
     return () => { clearTimeout(timer); controller.abort() }
   }, [term])
 
-  if (value) return <div>
-    <Label className="mb-2 block">Kecamatan / kota</Label>
-    <div className="flex items-start justify-between gap-3 rounded-md border bg-card p-3">
-      <p className="text-sm wrap-anywhere">{value.label}</p>
-      <Button className="h-8 shrink-0" type="button" variant="outline" size="sm" onClick={() => { onChange(null); setTerm('') }}>Ganti</Button>
+  if (value) {
+    const { title, subtitle } = formatDestination(value)
+    return <div>
+      <Label className="mb-2 block">Kecamatan / kota</Label>
+      <div className="flex min-h-14 items-center justify-between gap-3 rounded-md border border-input bg-card px-3 py-2 shadow-md">
+        <div className="min-w-0">
+          <p className="leading-snug font-medium wrap-anywhere">{title}</p>
+          {subtitle && <p className="text-sm leading-snug text-muted-foreground wrap-anywhere">{subtitle}</p>}
+        </div>
+        <Button className="h-9 shrink-0" type="button" variant="outline" onClick={() => { onChange(null); setTerm('') }}>Ganti</Button>
+      </div>
     </div>
-  </div>
+  }
 
   return <div>
     <Label className="mb-2 block" htmlFor="destination-search">Kecamatan / kota</Label>
@@ -68,7 +75,10 @@ const DestinationField = ({ value, onChange }: { value: ShippingDestination | nu
     </p>
     {results.length > 0 && <ul className="mt-2 max-h-56 overflow-y-auto rounded-md border bg-card" aria-label="Hasil pencarian lokasi">
       {results.map(item => <li key={item.id} className="border-t first:border-t-0">
-        <button className="min-h-11 w-full px-3 py-2 text-left text-sm hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-none" type="button" onClick={() => onChange(item)}>{item.label}</button>
+        <button className="min-h-11 w-full px-3 py-2 text-left hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-none" type="button" onClick={() => onChange(item)}>
+          <span className="block text-sm leading-snug font-medium wrap-anywhere">{formatDestination(item).title}</span>
+          <span className="block text-xs leading-snug text-muted-foreground wrap-anywhere">{formatDestination(item).subtitle}</span>
+        </button>
       </li>)}
     </ul>}
   </div>
@@ -137,7 +147,7 @@ const AddressSummary = () => {
       <p className="font-bold wrap-anywhere">{address.name}</p>
       <p className="text-sm text-muted-foreground">{address.whatsapp}</p>
       <p className="mt-2 text-sm wrap-anywhere">{address.street}</p>
-      <p className="text-sm text-muted-foreground wrap-anywhere">{address.destination.label}</p>
+      <p className="text-sm text-muted-foreground wrap-anywhere">{destinationLine(address.destination)}</p>
     </div>
     <p className="flex items-center gap-1.5 text-sm text-muted-foreground"><MapPin className="size-4 shrink-0" aria-hidden="true" />{location ? 'Titik rumah sudah ditandai' : 'Titik rumah belum ditandai (opsional, membantu kurir menemukan rumah)'}</p>
     <div className="flex gap-2">

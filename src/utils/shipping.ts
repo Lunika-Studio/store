@@ -1,4 +1,4 @@
-import type { ShippingRate } from '@/types/shipping'
+import type { ShippingDestination, ShippingRate } from '@/types/shipping'
 
 /** Kunci unik satu opsi pengiriman (kurir + layanan). */
 export const rateKey = (rate: ShippingRate) => `${rate.courierCode}:${rate.service}`
@@ -43,4 +43,25 @@ export const tagRates = (rates: ShippingRate[]): TaggedRate[] => {
   }).sort((a, b) => a.days.max - b.days.max || a.days.min - b.days.min || a.rate.price - b.rate.price)
   const fastest = timed[0]?.rate
   return rates.map(rate => ({ rate, cheapest: rate.price === lowestPrice, fastest: rate === fastest }))
+}
+
+// Nama wilayah dari provider semuanya huruf besar ("KLENDER, DUREN SAWIT"); singkatan resmi tetap kapital.
+const ABBREVIATIONS = new Set(['DKI', 'DI', 'NTB', 'NTT'])
+const titleCase = (value: string) => value.trim().split(/\s+/).filter(Boolean)
+  .map(word => ABBREVIATIONS.has(word.toUpperCase()) ? word.toUpperCase() : word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ')
+
+/** Dua baris untuk kolom lokasi: "Klender, Duren Sawit" dan "Jakarta Timur, DKI Jakarta · 13470". */
+export const formatDestination = (destination: ShippingDestination): { title: string; subtitle: string } => {
+  const parts = [destination.subdistrict, destination.district].map(titleCase).filter(Boolean)
+  const title = parts.filter((part, index) => parts.findIndex(other => other.toLowerCase() === part.toLowerCase()) === index).join(', ')
+  const region = [destination.city, destination.province].map(titleCase).filter(Boolean).join(', ')
+  const subtitle = [region, destination.zipCode].filter(Boolean).join(' · ')
+  // Data lama tanpa rincian wilayah: pakai label apa adanya.
+  return title ? { title, subtitle } : { title: titleCase(destination.label), subtitle: '' }
+}
+
+/** Satu baris alamat wilayah untuk ringkasan: "Klender, Duren Sawit, Jakarta Timur, DKI Jakarta 13470". */
+export const destinationLine = (destination: ShippingDestination): string => {
+  const { title, subtitle } = formatDestination(destination)
+  return [title, subtitle.replace(' · ', ' ')].filter(Boolean).join(', ')
 }

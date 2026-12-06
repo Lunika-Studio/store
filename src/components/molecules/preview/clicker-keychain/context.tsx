@@ -79,6 +79,7 @@ const ClickerProvider = ({ product, filaments, children }: { product: Product; f
     const added = addCartItem({
       productSlug: product.slug,
       name: product.name,
+      image: product.photos[0]?.src,
       summary: `Teks: ${text}`,
       unitPrice: price,
       options: [

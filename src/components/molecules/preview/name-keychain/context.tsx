@@ -85,6 +85,7 @@ const NameKeychainProvider = ({ product, filaments, children }: { product: Produ
     const added = addCartItem({
       productSlug: product.slug,
       name: product.name,
+      image: product.photos[0]?.src,
       summary: `Teks: ${name}`,
       unitPrice: price,
       options: [

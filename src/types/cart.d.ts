@@ -9,6 +9,8 @@ export interface CartItem {
   id: string
   productSlug: string
   name: string
+  /** Foto utama produk saat ditambahkan ke keranjang (opsional; barang lama tidak punya). */
+  image?: string
   /** Ringkasan kustomisasi, misalnya teks yang dipesan. */
   summary: string
   options: CartItemOption[]

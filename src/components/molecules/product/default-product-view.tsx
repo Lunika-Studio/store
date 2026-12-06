@@ -19,7 +19,7 @@ const DefaultProductView = ({ product }: { product: Product }) => {
   const [infoOpen, setInfoOpen] = useState(false)
 
   const handleAdd = useCallback(() => {
-    const added = addCartItem({ productSlug: product.slug, name: product.name, summary: '', options: [], unitPrice: product.price })
+    const added = addCartItem({ productSlug: product.slug, name: product.name, image: product.photos[0]?.src, summary: '', options: [], unitPrice: product.price })
     if (added) toast.success('Ditambahkan ke keranjang.', { action: { label: 'Lihat keranjang', onClick: () => void router.push(ROUTES.CART) } })
     else toast.error('Keranjang belum bisa menyimpan pesanan. Periksa pengaturan penyimpanan browser.')
   }, [product, router])

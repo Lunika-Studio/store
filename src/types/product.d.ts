@@ -11,6 +11,8 @@ export interface ProductCustomization {
   pricePerExtraCharacter: number
 }
 
+export type ProductAvailability = 'in_stock' | 'made_to_order' | 'sold_out'
+
 export interface Product {
   slug: string
   name: string
@@ -19,6 +21,9 @@ export interface Product {
   description: string
   /** Harga mulai dalam rupiah (bilangan bulat). */
   price: number
+  availability: ProductAvailability
+  /** Lama produksi (hari) untuk produk yang dicetak sesuai pesanan. */
+  productionDays: number
   /** Bila true dan slug terdaftar di registry preview, tampil komponen kustom; selain itu carousel foto. */
   hasCustomization: boolean
   customization?: ProductCustomization

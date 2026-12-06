@@ -1,15 +1,21 @@
+import { Search } from 'lucide-react'
 import CatalogContent from '@/components/catalog/catalog-content'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { ROUTES } from '@/constants/url'
 import { usePageContext } from '../_context'
 
 const PageContent = () => {
   const catalog = usePageContext()
   return <>
-    <section className="mt-2.5 mb-10 rounded-[8px_38px_8px_8px] bg-secondary px-6 py-8 min-[580px]:p-9">
-      <p className="mb-5 text-sm">Dari studio kecil kami</p>
-      <h1 className="mb-5 text-[clamp(2.2rem,7vw,3.5rem)] leading-[1.08] font-extrabold tracking-[-.055em]">Bentuk kecil.<br />Ide yang dekat.</h1>
-      <p className="max-w-85 text-muted-foreground">Produk 3D printing dan desain orisinal untuk menemani keseharian.</p>
-    </section>
-    <section><h2 className="mb-1 text-xl font-bold tracking-tight">Di rak Lunika</h2><p className="text-muted-foreground">Lihat koleksi yang tersedia.</p></section>
+    <h1 className="sr-only">Lunika Studio, produk 3D printing</h1>
+    {/* Formulir GET biasa ke katalog: pencarian bekerja tanpa JavaScript. */}
+    <form action={ROUTES.PRODUCTS} className="mt-2.5 flex gap-2" role="search">
+      <Label className="sr-only" htmlFor="home-search">Cari produk</Label>
+      <Input className="h-12 bg-card text-base" id="home-search" type="search" name="search" maxLength={100} placeholder="Cari produk" autoComplete="off" />
+      <Button className="size-12 shrink-0" type="submit" size="icon" variant="outline" aria-label="Cari"><Search aria-hidden="true" /></Button>
+    </form>
     <CatalogContent {...catalog} />
   </>
 }

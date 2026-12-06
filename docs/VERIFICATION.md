@@ -189,3 +189,20 @@ No real product assets, browser login, successful catalog fetch, cart, checkout,
 - Dependensi baru: `clipper-lib` (offset poligon), font `@fontsource/{pacifico,lobster,anton,bangers}` (berkasnya disalin ke `public/fonts` dengan lisensi OFL), shadcn `toggle-group`.
 
 - Telinga name keychain dikecilkan (jari-jari 3,9 mm, lubang 1,7 mm, dinding sekitar 2,2 mm; sebelumnya 5,2 dan 2 mm) supaya mirip lingkaran kecil di foto acuan. PASS (browser pane, tampak dekat): lubang tetap dilalui kait lobster.
+
+## Katalog: kartu produk bisa diklik, hero beranda dihapus
+
+- Kartu produk di beranda dan `/produk` (`catalog-content.tsx`) sekarang berupa tautan ke `/p/<slug>` (seluruh kartu: foto, nama, harga); teks placeholder "Detail dan pemesanan segera tersedia." dihapus. Foto dalam tautan memakai `alt=""` karena nama produk sudah ada di tautan yang sama. Hero "Bentuk kecil. Ide yang dekat." dihapus dari beranda; judul halaman beranda sekarang h1 "Di rak Lunika".
+- PASS (browser pane, 375 px, API lokal dengan data database): beranda tanpa hero, dua kartu bertautan ke `/p/name-keychain` dan `/p/clicker-keychain`, ketuk kartu membuka halaman produk. NOT VERIFIED: tampilan desktop, dan navigasi keyboard (fokus terlihat lewat `focus-visible` ring).
+
+## Beranda dan katalog ala toko online
+
+- Beranda: kolom pencarian (formulir GET ke `/produk`, jalan tanpa JavaScript) dan kategori sebagai deretan tombol yang bisa digeser, lalu grid produk 2 kolom (3 kolom di lebar ≥ 580 px). Tiap produk adalah `Card` shadcn: foto persegi, nama (maks 2 baris), "Mulai dari" + harga tebal, `Badge` ketersediaan, dan tombol "Lihat" (terakota). Tautan tombol meregang ke seluruh kartu (`after:absolute after:inset-0`), jadi kartu utuh bisa diketuk. Komponen sama dipakai di `/produk`. shadcn `card` dan `badge` ditambahkan.
+- Bug yang ketemu saat uji: tombol punya `active:translate-y-px`; transform itu menjadikan tombol acuan posisi lapisan tautan sehingga lapisan menyusut seukuran tombol saat ditekan dan ketukan di foto tidak jadi klik. Diperbaiki dengan `active:translate-none` pada tombol itu.
+- PASS (browser pane, 375 px dan 768 px, data dari database lokal): kartu tampil rapi dengan harga sejajar, ketuk tombol "Lihat" dan ketuk foto membuka halaman produk. NOT VERIFIED: perangkat sentuh sungguhan, kategori yang banyak (geser horizontal), kartu dengan nama panjang dan foto asli, tampilan desktop lebar, keadaan habis stok.
+
+## Kartu sederhana, tanpa navigasi bawah
+
+- Navigasi bawah global (Beranda/Katalog) dihapus; header dengan logo dan keranjang tetap, dan `/produk` dicapai lewat pencarian di beranda. `PageLayout` memakai prop `flush` (halaman produk, tanpa jarak bawah) menggantikan `hideNav`.
+- Kartu katalog disederhanakan: foto, nama, "Mulai dari" + harga, tombol "Lihat"; sudut `rounded-md` (sebelumnya `rounded-xl`), tanpa bayangan. Label ketersediaan ("Dicetak sesuai pesanan, produksi sekitar N hari.") pindah ke drawer Info di halaman detail (clicker, name keychain, dan tampilan bawaan); `Product` kini punya `availability` dan `productionDays` dari API.
+- PASS (browser pane, 375 px): beranda tanpa navigasi bawah dengan dua kartu sederhana; drawer Info Name Keychain memuat deskripsi, "Dicetak sesuai pesanan, produksi sekitar 3 hari.", dan keterangan harga; `npm run typecheck`. NOT VERIFIED: halaman keranjang tanpa navigasi bawah (belum dibuka lagi), `npm run build` untuk perubahan ini, dan jalur kembali ke beranda dari halaman produk selain logo di header.

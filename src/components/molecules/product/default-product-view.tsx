@@ -6,6 +6,7 @@ import { useStageVars } from '@/hooks/useStageVars'
 import type { Product } from '@/types/product'
 import { addCartItem } from '@/utils/cart'
 import { formatCurrency } from '@/utils/number'
+import { productAvailability } from '@/utils/product'
 import PhotoCarousel from './photo-carousel'
 import ProductDrawer from './product-drawer'
 import ProductFooter from './product-footer'
@@ -29,7 +30,10 @@ const DefaultProductView = ({ product }: { product: Product }) => {
     </ProductStage>
     <ProductFooter ref={footerRef} caption="Harga" priceText={formatCurrency(product.price)} ctaLabel="Tambah ke keranjang" onCta={handleAdd} />
     <ProductDrawer open={infoOpen} onClose={() => setInfoOpen(false)} title={product.name} description="Keterangan produk." action="none">
-      <p className="text-sm text-muted-foreground">{product.description}</p>
+      <div className="grid gap-2">
+        <p className="text-sm text-muted-foreground">{product.description}</p>
+        <p className="text-sm text-muted-foreground">{productAvailability(product)}</p>
+      </div>
     </ProductDrawer>
   </div>
 }

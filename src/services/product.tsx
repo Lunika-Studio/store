@@ -2,7 +2,7 @@ import axios from 'axios'
 import Get from 'api/get'
 import { API_ENDPOINTS } from '@/constants/endpoints'
 import type { ServiceResult } from '@/types/api'
-import type { Product, ProductCustomization, ProductPhoto } from '@/types/product'
+import type { Product, ProductAvailability, ProductCustomization, ProductPhoto } from '@/types/product'
 
 interface ProductResponse {
   slug: string
@@ -10,6 +10,8 @@ interface ProductResponse {
   seoTitle: string
   description: string
   price: number
+  availability: ProductAvailability
+  productionDays: number
   hasCustomization: boolean
   customization: ProductCustomization | null
   photos: ProductPhoto[]
@@ -21,6 +23,8 @@ const toProduct = (data: ProductResponse): Product => ({
   seoTitle: data.seoTitle || undefined,
   description: data.description,
   price: data.price,
+  availability: data.availability,
+  productionDays: data.productionDays,
   hasCustomization: data.hasCustomization,
   customization: data.customization ?? undefined,
   photos: data.photos,

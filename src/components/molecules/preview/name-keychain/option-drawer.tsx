@@ -4,6 +4,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import ProductDrawer from '@/components/molecules/product/product-drawer'
 import TextKeyboard from '@/components/molecules/product/text-keyboard'
 import { formatCurrency } from '@/utils/number'
+import { productAvailability } from '@/utils/product'
 import SwatchGroup from '../shared/swatch-group'
 import { CHAR_PATTERN, MAX_LENGTH, useNameKeychainContext } from './context'
 import { NAME_FONTS } from './utils/fonts'
@@ -47,6 +48,7 @@ const InfoOption = () => {
   const extra = product.customization?.pricePerExtraCharacter ?? 0
   return <div className="grid gap-2">
     <p className="text-sm text-muted-foreground">{product.description}</p>
+    <p className="text-sm text-muted-foreground">{productAvailability(product)}</p>
     <p className="text-sm text-muted-foreground">Harga mulai {formatCurrency(product.price)} untuk 1 karakter, lalu +{formatCurrency(extra)} untuk tiap karakter berikutnya (spasi tidak dihitung). Pratinjau ini perkiraan bentuk, warna, dan ukuran; hasil cetak bisa sedikit berbeda.</p>
   </div>
 }

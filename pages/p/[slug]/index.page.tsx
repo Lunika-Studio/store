@@ -21,8 +21,8 @@ const PageProduct = ({ product, filaments }: ProductPageProps) => {
   </>
 }
 
-// Halaman ini punya bilah bawah sendiri (harga dan keranjang), jadi navigasi bawah global disembunyikan.
-PageProduct.hideNav = true
+// Halaman ini punya bilah bawah sendiri (harga dan keranjang) dan mengisi layar, jadi tanpa jarak bawah.
+PageProduct.flush = true
 
 export const getServerSideProps: GetServerSideProps<ProductPageProps> = async ({ params, res }) => {
   res.setHeader('Cache-Control', 'private, no-store')

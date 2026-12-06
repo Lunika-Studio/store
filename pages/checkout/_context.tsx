@@ -6,6 +6,7 @@ import { getShippingRates } from '@/services/shipping'
 import type { CartItem } from '@/types/cart'
 import type { CheckoutAddress, GeoPoint, ShippingRate, ShippingRates } from '@/types/shipping'
 import { cartCount, cartTotal, removeCartItems } from '@/utils/cart'
+import type { ShopSettings } from '@/types/shop'
 import { checkoutAttempt, clearCheckoutAttempt, withPreviews } from '@/utils/order'
 import { TURNSTILE_SITE_KEY } from './_components/turnstile'
 import { createOrder } from '@/services/order'
@@ -20,6 +21,7 @@ type RatesState =
   | { status: 'error'; data: null; message: string }
 
 interface CheckoutContextValue {
+  shop: ShopSettings | null
   hydrated: boolean
   items: CartItem[]
   count: number
@@ -47,7 +49,7 @@ interface CheckoutContextValue {
 
 const PageContext = createContext<CheckoutContextValue | null>(null)
 
-const PageContextProvider = ({ children }: { children: ReactNode }) => {
+const PageContextProvider = ({ children, shop }: { children: ReactNode; shop: ShopSettings | null }) => {
   const router = useRouter()
   const [isPlacingOrder, setIsPlacingOrder] = useState(false)
   const placing = useRef(false)
@@ -155,7 +157,7 @@ const PageContextProvider = ({ children }: { children: ReactNode }) => {
   }, [canOrder,address,selectedRate,items,total,router,captchaToken])
 
   return <PageContext.Provider value={{
-    hydrated, items, count, subtotal, address, editingAddress, saveAddress, editAddress, cancelEditAddress, clearAddress, setLocation,
+    shop, hydrated, items, count, subtotal, address, editingAddress, saveAddress, editAddress, cancelEditAddress, clearAddress, setLocation,
     rates, retryRates, selectedRate, selectRate, shipping, total, canOrder, isPlacingOrder, placeOrder, setCaptchaToken, registerCaptchaReset, captchaPending: Boolean(TURNSTILE_SITE_KEY) && captchaToken === null,
   }}>{children}</PageContext.Provider>
 }

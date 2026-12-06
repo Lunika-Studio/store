@@ -5,6 +5,7 @@ import PageContent from './home/_components/page-content'
 import ComingSoon from './home/_components/coming-soon'
 import type { CatalogPageProps } from '@/types/catalog'
 import { getCatalogPageProps } from '@/services/catalog'
+import { getShopSettings } from '@/services/shop'
 
 type HomePageProps = { maintenanceMode: true } | ({ maintenanceMode: false } & CatalogPageProps)
 
@@ -22,7 +23,9 @@ const PageHome = (props: HomePageProps) => {
 
 export const getServerSideProps: GetServerSideProps<HomePageProps> = async ({ res }) => {
   res.setHeader('Cache-Control', 'private, no-store')
-  if (process.env.MAINTENANCE_MODE?.trim().toLowerCase() === 'true') return { props: { maintenanceMode: true } }
+  // Mode maintenance diatur owner dari dashboard (Pengaturan). Bila pengaturan tidak terbaca, beranda tetap dimuat apa adanya.
+  const settings = await getShopSettings()
+  if (settings.data?.maintenance) return { props: { maintenanceMode: true } }
   return { props: { maintenanceMode: false, ...await getCatalogPageProps({}) } }
 }
 

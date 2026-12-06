@@ -5,7 +5,13 @@ import { parseMapPlaces } from '@/utils/maps'
 
 const CACHE_TTL = 60 * 60 * 1000
 const cache = new Map<string, { places: MapPlace[]; expires: number }>()
-let nextRequestAt = 0
+// Satu pencarian baru per detik untuk tiap pengunjung (bukan untuk semua orang sekaligus). Per instance serverless; lapisan platform (Vercel Firewall) melengkapinya.
+const lastByClient = new Map<string, number>()
+const clientOf = (req: NextApiRequest) => {
+  const forwarded = req.headers['x-vercel-forwarded-for'] ?? req.headers['x-forwarded-for']
+  const raw = Array.isArray(forwarded) ? forwarded[0] : forwarded
+  return (raw ?? req.socket.remoteAddress ?? 'unknown').split(',')[0].trim()
+}
 
 export const config = { api: { bodyParser: { sizeLimit: '1kb' } } }
 
@@ -29,12 +35,14 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     res.status(200).json({ places: saved.places })
     return
   }
-  if (Date.now() < nextRequestAt) {
+  const client = clientOf(req)
+  if (Date.now() - (lastByClient.get(client) ?? 0) < 1000) {
     res.setHeader('Retry-After', '1')
     res.status(429).json({ error: { message: 'Tunggu sebentar sebelum mencari lagi.' } })
     return
   }
-  nextRequestAt = Date.now() + 1000
+  if (lastByClient.size >= 5000) lastByClient.clear()
+  lastByClient.set(client, Date.now())
 
   try {
     const url = new URL(process.env.PHOTON_API_URL || 'https://photon.komoot.io/api/')

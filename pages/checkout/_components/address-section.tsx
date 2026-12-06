@@ -12,6 +12,7 @@ import { usePageContext } from '../_context'
 import PinPicker from './pin-picker'
 
 const WHATSAPP = /^\+?[0-9]{9,15}$/
+const NAME = /^[\p{L}\p{M}0-9 .,'’-]+$/u
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 // Setiap pencarian unik memakai satu hit dari kuota harian ongkir: mulai 4 huruf dan tunggu pembeli selesai mengetik.
 const MIN_SEARCH = 4
@@ -95,7 +96,7 @@ const AddressForm = () => {
   const [submitted, setSubmitted] = useState(false)
 
   const errors = {
-    name: name.trim().length >= 2 ? '' : 'Isi nama penerima.',
+    name: NAME.test(name.trim()) && name.trim().length >= 2 ? '' : 'Isi nama penerima (huruf, angka, spasi, dan tanda baca sederhana).',
     whatsapp: WHATSAPP.test(whatsapp.trim()) ? '' : 'Nomor WhatsApp 9–15 angka, boleh diawali +.',
     email: EMAIL.test(email.trim()) ? '' : 'Isi email yang valid untuk kabar progres pesanan.',
     destination: destination ? '' : 'Pilih kecamatan atau kota dari daftar.',

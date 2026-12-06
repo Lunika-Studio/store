@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 interface TurnstileApi {
   render: (element: HTMLElement, options: Record<string, unknown>) => string
@@ -29,6 +29,7 @@ interface TurnstileWidgetProps {
 const TurnstileWidget = ({ onToken, registerReset }: TurnstileWidgetProps) => {
   const container = useRef<HTMLDivElement>(null)
   const onTokenRef = useRef(onToken)
+  const [interactive, setInteractive] = useState(false)
   useEffect(() => { onTokenRef.current = onToken }, [onToken])
 
   useEffect(() => {
@@ -41,7 +42,16 @@ const TurnstileWidget = ({ onToken, registerReset }: TurnstileWidgetProps) => {
       widgetId = api.render(element, {
         sitekey: TURNSTILE_SITE_KEY,
         appearance: 'interaction-only',
-        callback: (token: string) => onTokenRef.current(token),
+        // Mode interaction-only menyembunyikan widget sampai Cloudflare butuh centang manual; saat itu tampilkan petunjuk dan gulir ke widget.
+        'before-interactive-callback': () => {
+          setInteractive(true)
+          element.scrollIntoView({ block: 'center', behavior: 'smooth' })
+        },
+        'after-interactive-callback': () => setInteractive(false),
+        callback: (token: string) => {
+          setInteractive(false)
+          onTokenRef.current(token)
+        },
         'expired-callback': () => onTokenRef.current(null),
         'error-callback': () => onTokenRef.current(null),
       })
@@ -57,7 +67,10 @@ const TurnstileWidget = ({ onToken, registerReset }: TurnstileWidgetProps) => {
   }, [registerReset])
 
   if (!TURNSTILE_SITE_KEY) return null
-  return <div ref={container} className="flex justify-center" />
+  return <div className="grid gap-2">
+    {interactive && <p role="status" className="text-center text-sm font-semibold">Selesaikan verifikasi keamanan di bawah untuk membuat pesanan.</p>}
+    <div ref={container} className="flex justify-center" />
+  </div>
 }
 
 export default TurnstileWidget

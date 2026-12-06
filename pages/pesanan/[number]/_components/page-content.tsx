@@ -277,24 +277,45 @@ const PageContent = () => {
         </h2>
         <ul className="grid gap-2">
           {order.items.map((item) => (
-            <li key={item.id} className="rounded-md border bg-card p-3 text-sm">
-              <div className="flex justify-between gap-3">
-                <p className="font-bold">{item.name}</p>
-                <p className="shrink-0 font-bold">
-                  {formatCurrency(item.unitPrice * item.quantity)}
+            <li
+              key={item.id}
+              className="flex gap-3 rounded-md border bg-card p-3 text-sm"
+            >
+              {item.image && (
+                <img
+                  className="h-28 w-21 shrink-0 rounded-md border bg-secondary object-cover"
+                  src={item.image}
+                  alt={`Desain ${item.name}`}
+                  width={84}
+                  height={112}
+                />
+              )}
+              <div className="min-w-0 flex-1">
+                <div className="flex justify-between gap-3">
+                  <p className="font-bold">{item.name}</p>
+                  <p className="shrink-0 font-bold">
+                    {formatCurrency(item.unitPrice * item.quantity)}
+                  </p>
+                </div>
+                {item.summary && <p className="mt-1">{item.summary}</p>}
+                <p className="text-muted-foreground">
+                  {item.quantity} × {formatCurrency(item.unitPrice)}
                 </p>
+                <ul className="mt-2 text-muted-foreground">
+                  {item.options.map((option) => (
+                    <li key={option.label} className="flex items-center gap-2">
+                      {option.color && (
+                        <span
+                          aria-hidden="true"
+                          className="size-3 shrink-0 rounded-full border"
+                          style={{ backgroundColor: option.color }}
+                        />
+                      )}
+                      {option.label}: {option.value}
+                    </li>
+                  ))}
+                </ul>
               </div>
-              {item.summary && <p className="mt-1">{item.summary}</p>}
-              <p className="text-muted-foreground">
-                {item.quantity} × {formatCurrency(item.unitPrice)}
-              </p>
-              <ul className="mt-2 text-muted-foreground">
-                {item.options.map((option) => (
-                  <li key={option.label}>
-                    {option.label}: {option.value}
-                  </li>
-                ))}
-              </ul>
             </li>
           ))}
         </ul>

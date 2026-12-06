@@ -84,3 +84,7 @@ Bagian yang dipakai bersama ada di `src/components/molecules/preview/shared/`: `
 
 `name-keychain` membangun model dari kontur font: `utils/name-plate.ts` memecah huruf jadi poligon, memperlebar kontur (`clipper-lib`) menjadi dasar papan, menambah telinga berlubang di kiri; huruf diekstrusi timbul di atasnya. Font baru: salin woff + lisensi OFL ke `public/fonts`, tambahkan di `fonts.ts` dan `@font-face` di `main.css`.
 
+## Checkout dan ongkir
+
+`/checkout` membaca barang terpilih dari `sessionStorage` (`utils/checkout.ts`) dan alamat dari `localStorage`. Pencarian lokasi dan tarif ongkir dipanggil dari browser ke `pages/api/shipping/*` (perantara Next.js ke API Lunika lewat `Get`/`Post` dari `api/get` dan `api/post`), karena `API_URL` hanya ada di server. Berat dihitung server dari produk (klien hanya mengirim slug dan jumlah); tarif disimpan di cache database API dan disegarkan harian. Harga di toko selalu perkiraan; total final dihitung ulang server saat pesanan dibuat (belum diimplementasikan).
+

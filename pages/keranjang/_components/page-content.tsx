@@ -9,6 +9,7 @@ import { ROUTES } from '@/constants/url'
 import { useCart } from '@/hooks/useCart'
 import type { CartItem } from '@/types/cart'
 import { CART_MAX_QUANTITY, cartCount, cartTotal, removeCartItem, updateCartQuantity } from '@/utils/cart'
+import { saveCheckoutSelection } from '@/utils/checkout'
 import { formatCurrency } from '@/utils/number'
 
 interface CartRowProps { item: CartItem; checked: boolean; onToggle: (id: string) => void }
@@ -78,7 +79,14 @@ const PageContent = () => {
     return next
   }), [])
   const toggleAll = useCallback(() => setUnchecked(allSelected ? new Set(items.map(item => item.id)) : new Set()), [allSelected, items])
-  const checkout = useCallback(() => toast.info('Checkout belum tersedia. Barang yang dipilih tetap tersimpan di keranjang.'), [])
+  const router = useRouter()
+  const checkout = useCallback(() => {
+    if (!saveCheckoutSelection(selected.map(item => item.id))) {
+      toast.error('Pilihan belum bisa disimpan. Periksa pengaturan penyimpanan browser.')
+      return
+    }
+    void router.push(ROUTES.CHECKOUT)
+  }, [router, selected])
 
   return <section className={hasItems ? 'pt-4 pb-28' : 'pt-4 pb-4'}>
     <div className="flex items-center gap-3">
@@ -91,7 +99,7 @@ const PageContent = () => {
     </div>}
     {hasItems && <>
       <ul className="mt-4 grid gap-2" aria-label="Isi keranjang">{items.map(item => <CartRow key={item.id} item={item} checked={!unchecked.has(item.id)} onToggle={toggle} />)}</ul>
-      <p className="mt-3 text-sm text-muted-foreground">Harga di sini perkiraan. Total yang harus dibayar dihitung ulang saat checkout. Checkout belum tersedia.</p>
+      <p className="mt-3 text-sm text-muted-foreground">Harga di sini perkiraan. Total yang harus dibayar dihitung ulang saat pesanan dibuat.</p>
       {/* Bilah bawah mengambang: pilih semua, total barang terpilih, dan tombol checkout, selalu terlihat walau isi keranjang panjang. */}
       <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[700px] -translate-x-1/2 border-t bg-background pb-[env(safe-area-inset-bottom)]">
         <div className="flex items-center gap-3 px-4 py-3">

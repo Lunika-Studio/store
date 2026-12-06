@@ -1,7 +1,4 @@
-import axios from 'axios'
-import { API_BASE_URL } from '@/config/endpoints'
-
-const transport = axios.create({ baseURL: API_BASE_URL, timeout: 6000, headers: { Accept: 'application/json' } })
+import { transport } from './client'
 
 interface GetInput { endpoint: string; params?: Record<string, string | number> }
 

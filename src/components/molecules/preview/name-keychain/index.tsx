@@ -17,7 +17,7 @@ const NameViewer = dynamic(() => import('./name-viewer'), { ssr: false })
 const cm = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
 const Content = () => {
-  const { product, text, font, bodyFilament, fontFilament, size, status, mode, activeTab, price, setStatus, setSize, toggleMode, toggleTab, handleCta } = useNameKeychainContext()
+  const { product, text, font, bodyFilament, fontFilament, size, status, mode, activeTab, price, setStatus, setSize, toggleMode, toggleTab, handleCta, captureRef } = useNameKeychainContext()
   const { footerRef, style } = useStageVars()
   const isCustom = mode === 'custom'
   const name = text.trim()
@@ -39,7 +39,7 @@ const Content = () => {
         <Button className="h-11 rounded-full px-4 shadow-md" variant="outline" onClick={() => toggleTab('color')} aria-expanded={activeTab === 'color'}><Palette aria-hidden="true" />Warna</Button>
       </> : null}
     >
-      {isCustom && <NameViewer text={name} fontKey={font.key} bodyColor={bodyFilament.colorHex} fontColor={fontFilament.colorHex} onStatus={setStatus} onSize={setSize} />}
+      {isCustom && <NameViewer text={name} fontKey={font.key} bodyColor={bodyFilament.colorHex} fontColor={fontFilament.colorHex} onStatus={setStatus} onSize={setSize} captureRef={captureRef} />}
       {!isCustom && <PhotoCarousel photos={product.photos} />}
       {isCustom && status === 'loading' && <div className="absolute inset-0 grid place-items-center"><Spinner className="size-8 text-muted-foreground" aria-label="Memuat pratinjau" /></div>}
       {isCustom && status === 'error' && <p className="absolute inset-0 grid place-items-center p-6 text-center text-destructive" role="alert">Pratinjau 3D belum bisa ditampilkan. Pastikan browser mendukung WebGL.</p>}

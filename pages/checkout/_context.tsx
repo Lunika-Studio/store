@@ -1,10 +1,14 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useRouter } from 'next/router'
 import { toast } from 'sonner'
 import { useCart } from '@/hooks/useCart'
 import { getShippingRates } from '@/services/shipping'
 import type { CartItem } from '@/types/cart'
 import type { CheckoutAddress, GeoPoint, ShippingRate, ShippingRates } from '@/types/shipping'
-import { cartCount, cartTotal } from '@/utils/cart'
+import { cartCount, cartTotal, removeCartItems } from '@/utils/cart'
+import { checkoutAttempt, clearCheckoutAttempt } from '@/utils/order'
+import { createOrder } from '@/services/order'
+import type { CreateOrderInput } from '@/types/order'
 import { readCheckoutSelection, readSavedAddress, saveAddress as persistAddress } from '@/utils/checkout'
 import { rateKey } from '@/utils/shipping'
 
@@ -32,12 +36,16 @@ interface CheckoutContextValue {
   shipping: number | null
   total: number
   canOrder: boolean
+  isPlacingOrder: boolean
   placeOrder: () => void
 }
 
 const PageContext = createContext<CheckoutContextValue | null>(null)
 
 const PageContextProvider = ({ children }: { children: ReactNode }) => {
+  const router = useRouter()
+  const [isPlacingOrder, setIsPlacingOrder] = useState(false)
+  const placing = useRef(false)
   const cart = useCart()
   const [hydrated, setHydrated] = useState(false)
   const [selection, setSelection] = useState<string[]>([])
@@ -93,7 +101,7 @@ const PageContextProvider = ({ children }: { children: ReactNode }) => {
   const selectedRate = rates.status === 'ready' ? rates.data.rates.find(rate => rateKey(rate) === selectedKey) ?? null : null
   const shipping = selectedRate ? selectedRate.price : null
   const total = subtotal + (shipping ?? 0)
-  const canOrder = items.length > 0 && address !== null && !editingAddress && selectedRate !== null
+  const canOrder = items.length > 0 && address !== null && !editingAddress && selectedRate !== null && !isPlacingOrder
 
   const saveAddress = useCallback((next: CheckoutAddress) => {
     if (!persistAddress(next)) toast.error('Alamat belum bisa disimpan di perangkat ini. Periksa pengaturan penyimpanan browser.')
@@ -112,11 +120,28 @@ const PageContextProvider = ({ children }: { children: ReactNode }) => {
   }, [])
   const retryRates = useCallback(() => setAttempt(value => value + 1), [])
   const selectRate = useCallback((key: string) => setSelectedKey(key), [])
-  const placeOrder = useCallback(() => toast.info('Pembuatan pesanan belum tersedia. Alamat dan ongkir sudah tersimpan di perangkat ini.'), [])
+  const placeOrder = useCallback(async () => {
+    if (!canOrder || !address || !selectedRate || placing.current) return
+    placing.current = true
+    setIsPlacingOrder(true)
+    try {
+      const input: CreateOrderInput = {address,items:items.map(item=>({slug:item.productSlug,quantity:item.quantity,customization:item.customization ?? null})),shipping:{courierCode:selectedRate.courierCode,service:selectedRate.service},expectedTotal:total}
+      const attempt = await checkoutAttempt(input)
+      const result = await createOrder(input,attempt.key,attempt.token)
+      if (!result.status || !result.data) { toast.error(result.message); return }
+      const navigated = await router.push(`/pesanan/${result.data.order.number}`)
+      if (navigated) {
+        clearCheckoutAttempt()
+        removeCartItems(items.map(item=>item.id))
+        toast.success('Pesanan dibuat. Silakan lanjutkan pembayaran QRIS.')
+      }
+    } catch { toast.error('Pesanan belum bisa dilanjutkan. Periksa koneksi dan penyimpanan browser, lalu coba lagi.') }
+    finally {placing.current=false;setIsPlacingOrder(false)}
+  }, [canOrder,address,selectedRate,items,total,router])
 
   return <PageContext.Provider value={{
     hydrated, items, count, subtotal, address, editingAddress, saveAddress, editAddress, cancelEditAddress, setLocation,
-    rates, retryRates, selectedRate, selectRate, shipping, total, canOrder, placeOrder,
+    rates, retryRates, selectedRate, selectRate, shipping, total, canOrder, isPlacingOrder, placeOrder,
   }}>{children}</PageContext.Provider>
 }
 

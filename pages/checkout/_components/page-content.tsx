@@ -24,7 +24,7 @@ const OrderSection = () => {
     <h2 className="mb-3 flex items-baseline justify-between text-sm font-bold tracking-wide text-muted-foreground uppercase" id="pesanan-judul">Pesananmu<span className="font-normal normal-case">{count} barang</span></h2>
     <ul className="grid gap-2">
       {items.map(item => <li key={item.id} className="flex items-start gap-3 rounded-md border bg-card p-3">
-        {item.image && <img className="size-12 shrink-0 rounded-md border bg-secondary object-cover" src={item.image} alt="" width={48} height={48} loading="lazy" />}
+        {(item.previewImage || item.image) && <img className={`size-12 shrink-0 rounded-md border bg-secondary ${item.previewImage ? 'object-contain p-1' : 'object-cover'}`} src={item.previewImage || item.image} alt="" width={48} height={48} loading="lazy" />}
         <div className="min-w-0 flex-1">
           <p className="font-bold wrap-anywhere">{item.name}</p>
           {item.summary && <p className="text-sm text-muted-foreground wrap-anywhere">{item.summary}</p>}
@@ -45,12 +45,12 @@ const SummarySection = () => {
       <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Ongkos kirim</dt><dd>{shipping === null ? 'Pilih ekspedisi dulu' : formatCurrency(shipping)}</dd></div>
       <div className="mt-1 flex justify-between gap-3 border-t pt-2 text-base font-bold"><dt>Total</dt><dd>{formatCurrency(total)}</dd></div>
     </dl>
-    <p className="mt-2 text-xs text-muted-foreground">Harga perkiraan. Total yang harus dibayar dihitung ulang saat pesanan dibuat. Pembuatan pesanan dan pembayaran belum tersedia.</p>
+    <p className="mt-2 text-xs text-muted-foreground">Bayar dengan QRIS. Kode unik Rp 1–99 akan ditambahkan saat pesanan dibuat. Selesaikan pembayaran dalam 1 jam.</p>
   </section>
 }
 
 const PageContent = () => {
-  const { hydrated, items, address, editingAddress, total, canOrder, placeOrder, count } = usePageContext()
+  const { hydrated, items, address, editingAddress, total, canOrder, isPlacingOrder, placeOrder, count } = usePageContext()
   const empty = hydrated && items.length === 0
   return <section className={empty ? 'pt-4 pb-4' : 'pt-4 pb-28'}>
     <div className="flex items-center gap-3">
@@ -71,7 +71,7 @@ const PageContent = () => {
     {hydrated && !empty && <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[700px] -translate-x-1/2 border-t bg-background pb-[env(safe-area-inset-bottom)]">
       <div className="flex items-center justify-between gap-4 px-4 py-3">
         <p className="leading-tight"><span className="block text-xs text-muted-foreground">Total · {count} barang</span><span className="text-xl font-extrabold" aria-live="polite">{formatCurrency(total)}</span></p>
-        <Button className="h-12 px-5" onClick={placeOrder} disabled={!canOrder}>Buat pesanan</Button>
+        <Button className="h-12 px-5" onClick={placeOrder} disabled={!canOrder}>{isPlacingOrder ? 'Membuat pesanan…' : 'Buat pesanan'}</Button>
       </div>
     </div>}
   </section>

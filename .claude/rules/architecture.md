@@ -92,3 +92,7 @@ Bagian yang dipakai bersama ada di `src/components/molecules/preview/shared/`: `
 ## Pencarian tempat di peta checkout
 
 Drawer `pin-picker.tsx` memakai `useMapSearch` untuk pencarian manual dan `useAddressMapCenter` untuk arah awal sekitar kelurahan/kecamatan + kota alamat tersimpan. Pin tersimpan selalu didahulukan; posisi hasil area tidak otomatis menjadi titik rumah. Hook memanggil `src/services/maps.tsx` ke POST `/api/maps/search`, yang meneruskan ke Photon dengan filter negara ID, cache memori terbatas, dan timeout. Endpoint provider dapat diganti lewat `PHOTON_API_URL` (server-only); data penerima dan alamat jalan tidak dikirim otomatis. Jika provider gagal, penandaan manual/geolocation tetap tersedia.
+
+## Thumbnail desain di keranjang
+
+Customizer memakai `usePreviewSnapshot` untuk menyimpan fungsi capture dari viewer melalui ref. Viewer membuat thumbnail dengan `shared/capture-thumbnail.ts` (render target 240×320, pose depan, bingkai seluruh objek, tanpa preserveDrawingBuffer); teks/font yang belum selesai dibangun tidak dicapture. Beralih ke foto mengingat thumbnail sebelum viewer unmount. Item keranjang memiliki `previewImage` opsional berupa data URL lokal; foto produk tetap disimpan di `image` untuk fallback. Keranjang dan checkout mendahulukan previewImage. Gagal menyimpan karena kuota mencoba menambahkan item tanpa thumbnail, tanpa mengubah item lama.

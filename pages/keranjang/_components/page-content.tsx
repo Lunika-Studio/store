@@ -15,6 +15,7 @@ import { formatCurrency } from '@/utils/number'
 interface CartRowProps { item: CartItem; checked: boolean; onToggle: (id: string) => void }
 
 const CartRow = ({ item, checked, onToggle }: CartRowProps) => {
+  const image = item.previewImage || item.image
   const change = useCallback((quantity: number) => {
     if (!updateCartQuantity(item.id, quantity)) toast.error('Keranjang belum bisa diperbarui. Periksa pengaturan penyimpanan browser.')
   }, [item.id])
@@ -28,8 +29,8 @@ const CartRow = ({ item, checked, onToggle }: CartRowProps) => {
       <label className="-mt-3 -mb-3 -ml-3 -mr-1 grid size-11 shrink-0 cursor-pointer place-items-center">
         <Checkbox className="size-5" checked={checked} onCheckedChange={() => onToggle(item.id)} aria-label={`Pilih ${item.name} untuk checkout`} />
       </label>
-      {item.image
-        ? <img className="size-16 shrink-0 rounded-md border bg-secondary object-cover" src={item.image} alt="" width={64} height={64} loading="lazy" />
+      {image
+        ? <img className={item.previewImage ? 'h-28 w-20 shrink-0 rounded-md border bg-secondary object-contain p-1' : 'size-16 shrink-0 rounded-md border bg-secondary object-cover'} src={image} alt={item.previewImage ? `Pratinjau ${item.name}, ${item.summary}` : ''} width={item.previewImage ? 80 : 64} height={item.previewImage ? 112 : 64} loading="lazy" />
         : <span className="grid size-16 shrink-0 place-items-center rounded-md border bg-secondary text-muted-foreground" aria-hidden="true"><ImageOff className="size-5" /></span>}
       <div className="min-w-0 flex-1">
         <p className="font-bold wrap-anywhere">{item.name}</p>
@@ -99,7 +100,6 @@ const PageContent = () => {
     </div>}
     {hasItems && <>
       <ul className="mt-4 grid gap-2" aria-label="Isi keranjang">{items.map(item => <CartRow key={item.id} item={item} checked={!unchecked.has(item.id)} onToggle={toggle} />)}</ul>
-      <p className="mt-3 text-sm text-muted-foreground">Harga di sini perkiraan. Total yang harus dibayar dihitung ulang saat pesanan dibuat.</p>
       {/* Bilah bawah mengambang: pilih semua, total barang terpilih, dan tombol checkout, selalu terlihat walau isi keranjang panjang. */}
       <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[700px] -translate-x-1/2 border-t bg-background pb-[env(safe-area-inset-bottom)]">
         <div className="flex items-center gap-3 px-4 py-3">

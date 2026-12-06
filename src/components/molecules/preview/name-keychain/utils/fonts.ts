@@ -1,5 +1,5 @@
 export interface NameFont {
-  key: string
+  key: 'fredoka' | 'pacifico' | 'lobster' | 'anton' | 'bangers'
   label: string
   /** Berkas font (woff) di `public/fonts`. */
   file: string

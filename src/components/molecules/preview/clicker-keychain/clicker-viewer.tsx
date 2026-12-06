@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { parse, type Font } from 'opentype.js'
+import type { PreviewCaptureRef } from '@/types/preview'
+import { createThumbnailCapture } from '../shared/capture-thumbnail'
 import { CELL, HEIGHT, LUG_EXTENT, PITCH } from './utils/dimensions'
 import { createHardwareKit, RING_DROP, RING_RADIUS } from '../shared/keychain-hardware'
 import { createLetterGeometry } from './utils/letter-geometry'
@@ -9,6 +11,7 @@ import { createLetterGeometry } from './utils/letter-geometry'
 export type ViewerStatus = 'loading' | 'ready' | 'error'
 
 interface ClickerViewerProps {
+  captureRef: PreviewCaptureRef
   text: string
   keyColor: string
   housingColor: string
@@ -91,7 +94,7 @@ const createLugGeometry = () => {
   return geometry
 }
 
-const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus }: ClickerViewerProps) => {
+const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus, captureRef }: ClickerViewerProps) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const textRef = useRef(text)
   const colorsRef = useRef({ keyColor, housingColor, letterColor })
@@ -114,6 +117,7 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus }: 
   useEffect(() => {
     const container = containerRef.current
     if (!container) return
+    captureRef.current = null
     let renderer: THREE.WebGLRenderer
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
@@ -182,6 +186,7 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus }: 
     let extents = { top: 0, bottom: 0 }
     let zoom = 1
     let disposed = false
+    let renderedText = ''
 
     // Bingkai kamera: seluruh benda (cincin di atas sampai rumah di bawah) muat, dengan ruang untuk ayunan.
     const frame = () => {
@@ -265,6 +270,7 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus }: 
         lastCount = chars.length
         frame()
       }
+      renderedText = value
     }
 
     const resize = () => {
@@ -422,10 +428,12 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus }: 
         if (!disposed) statusRef.current('error')
       }
     }
+    captureRef.current = createThumbnailCapture(renderer, scene, camera, [tilt, spin, ringSpin], () => !disposed && keys.length > 0 && renderedText === textRef.current)
     void loadFont()
 
     return () => {
       disposed = true
+      captureRef.current = null
       applyTextRef.current = null
       applyColorsRef.current = null
       renderer.setAnimationLoop(null)

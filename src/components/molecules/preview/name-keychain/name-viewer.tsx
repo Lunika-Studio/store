@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { parse, type Font } from 'opentype.js'
+import type { PreviewCaptureRef } from '@/types/preview'
+import { createThumbnailCapture } from '../shared/capture-thumbnail'
 import { createHardwareKit, RING_RADIUS } from '../shared/keychain-hardware'
 import { getNameFont } from './utils/fonts'
 import { BASE_THICKNESS, createNamePlate, LETTER_RAISE } from './utils/name-plate'
@@ -11,6 +13,7 @@ export type ViewerStatus = 'loading' | 'ready' | 'error'
 export interface NameSize { length: number; width: number; height: number }
 
 interface NameViewerProps {
+  captureRef: PreviewCaptureRef
   text: string
   fontKey: string
   bodyColor: string
@@ -30,7 +33,7 @@ const RING_EXTENT = RING_RADIUS * 2 + 5.5
 const BASE_BEVEL = 0.4
 const LETTER_BEVEL = 0.25
 
-const NameViewer = ({ text, fontKey, bodyColor, fontColor, onStatus, onSize }: NameViewerProps) => {
+const NameViewer = ({ text, fontKey, bodyColor, fontColor, onStatus, onSize, captureRef }: NameViewerProps) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const requestRef = useRef({ text, fontKey })
   const colorsRef = useRef({ bodyColor, fontColor })
@@ -57,6 +60,7 @@ const NameViewer = ({ text, fontKey, bodyColor, fontColor, onStatus, onSize }: N
   useEffect(() => {
     const container = containerRef.current
     if (!container) return
+    captureRef.current = null
     let renderer: THREE.WebGLRenderer
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
@@ -107,6 +111,7 @@ const NameViewer = ({ text, fontKey, bodyColor, fontColor, onStatus, onSize }: N
     let framedFor = ''
     let disposed = false
     let token = 0
+    let renderedFor = ''
 
     // Bingkai kamera: seluruh benda (ring di atas sampai ujung papan) muat, dengan ruang untuk ayunan.
     const frame = () => {
@@ -200,6 +205,7 @@ const NameViewer = ({ text, fontKey, bodyColor, fontColor, onStatus, onSize }: N
         const font = await loadFont(key)
         if (disposed || current !== token) return
         build(font, value)
+        renderedFor = `${key}:${value}`
         statusRef.current('ready')
       } catch (error) {
         if (process.env.NODE_ENV !== 'production') console.error('Pratinjau name keychain gagal dibuat', error)
@@ -307,10 +313,12 @@ const NameViewer = ({ text, fontKey, bodyColor, fontColor, onStatus, onSize }: N
       renderer.render(scene, camera)
     })
 
+    captureRef.current = createThumbnailCapture(renderer, scene, camera, [tilt, spin, ringSpin], () => !disposed && extents.bottom > 0 && renderedFor === `${requestRef.current.fontKey}:${requestRef.current.text}`)
     void apply()
 
     return () => {
       disposed = true
+      captureRef.current = null
       applyRef.current = null
       applyColorsRef.current = null
       renderer.setAnimationLoop(null)

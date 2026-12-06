@@ -2,6 +2,8 @@ import { useRouter } from 'next/router'
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { ROUTES } from '@/constants/url'
+import { usePreviewSnapshot } from '@/hooks/usePreviewSnapshot'
+import type { PreviewCaptureRef } from '@/types/preview'
 import type { Filament, Product } from '@/types/product'
 import { addCartItem } from '@/utils/cart'
 import { filamentLabel, pickDefaultFilament } from '../shared/filaments'
@@ -19,6 +21,7 @@ export { filamentLabel }
 export const CHAR_PATTERN = /^[A-Za-z0-9]$/
 
 interface ClickerContextValue {
+  captureRef: PreviewCaptureRef
   product: Product
   filaments: Filament[]
   text: string
@@ -59,6 +62,7 @@ const ClickerProvider = ({ product, filaments, children }: { product: Product; f
   const [status, setStatus] = useState<ViewerStatus>('loading')
   const [activeTab, setActiveTab] = useState<OptionTab | null>(null)
   const [mode, setMode] = useState<ViewMode>('custom')
+  const { captureRef, rememberPreview, getPreviewImage } = usePreviewSnapshot()
   const price = useMemo(() => clickerPrice(product, text.length), [product, text.length])
 
   // Teks hanya berubah lewat dua fungsi ini (papan ketik di drawer atau papan ketik fisik), jadi selalu A–Z/0–9 dan maksimal MAX_LENGTH.
@@ -68,7 +72,10 @@ const ClickerProvider = ({ product, filaments, children }: { product: Product; f
   const deleteChar = useCallback(() => setText(current => current.slice(0, -1)), [])
   const toggleTab = useCallback((tab: OptionTab) => setActiveTab(current => current === tab ? null : tab), [])
   const closeDrawer = useCallback(() => setActiveTab(null), [])
-  const toggleMode = useCallback(() => setMode(current => current === 'custom' ? 'photos' : 'custom'), [])
+  const toggleMode = useCallback(() => {
+    if (mode === 'custom') rememberPreview()
+    setMode(mode === 'custom' ? 'photos' : 'custom')
+  }, [mode, rememberPreview])
 
   const handleCta = useCallback(() => {
     if (text.length === 0) {
@@ -80,6 +87,8 @@ const ClickerProvider = ({ product, filaments, children }: { product: Product; f
       productSlug: product.slug,
       name: product.name,
       image: product.photos[0]?.src,
+      previewImage: getPreviewImage(mode),
+      customization: { kind: 'clicker', text, keyFilamentId: keyFilament.id, housingFilamentId: housingFilament.id, letterFilamentId: letterFilament.id },
       summary: `Teks: ${text}`,
       unitPrice: price,
       options: [
@@ -90,9 +99,10 @@ const ClickerProvider = ({ product, filaments, children }: { product: Product; f
     })
     if (added) toast.success('Ditambahkan ke keranjang.', { action: { label: 'Lihat keranjang', onClick: () => void router.push(ROUTES.CART) } })
     else toast.error('Keranjang belum bisa menyimpan pesanan. Periksa pengaturan penyimpanan browser.')
-  }, [product, text, price, keyFilament, housingFilament, letterFilament, router])
+  }, [product, text, price, keyFilament, housingFilament, letterFilament, router, getPreviewImage, mode])
 
   return <ClickerContext.Provider value={{
+    captureRef,
     product, filaments, text, keyFilament, housingFilament, letterFilament, keyColor: keyFilament.colorHex, housingColor: housingFilament.colorHex, letterColor: letterFilament.colorHex, status, activeTab, mode, price,
     closeDrawer, toggleMode, setStatus, setKeyColor, setHousingColor, setLetterColor, typeChar, deleteChar, toggleTab, handleCta,
   }}>{children}</ClickerContext.Provider>

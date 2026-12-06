@@ -20,13 +20,13 @@ interface ProductResponse {
 const toProduct = (data: ProductResponse): Product => ({
   slug: data.slug,
   name: data.name,
-  seoTitle: data.seoTitle || undefined,
+  ...(data.seoTitle ? { seoTitle: data.seoTitle } : {}),
   description: data.description,
   price: data.price,
   availability: data.availability,
   productionDays: data.productionDays,
   hasCustomization: data.hasCustomization,
-  customization: data.customization ?? undefined,
+  ...(data.customization ? { customization: data.customization } : {}),
   photos: data.photos,
 })
 

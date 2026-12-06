@@ -2,6 +2,8 @@ import { useRouter } from 'next/router'
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { ROUTES } from '@/constants/url'
+import { usePreviewSnapshot } from '@/hooks/usePreviewSnapshot'
+import type { PreviewCaptureRef } from '@/types/preview'
 import type { Filament, Product } from '@/types/product'
 import { addCartItem } from '@/utils/cart'
 import { filamentLabel, pickDefaultFilament } from '../shared/filaments'
@@ -19,6 +21,7 @@ const DEFAULT_FONT_COLOR = 'Putih'
 export const CHAR_PATTERN = /^[A-Za-z0-9 ]$/
 
 interface NameKeychainContextValue {
+  captureRef: PreviewCaptureRef
   product: Product
   filaments: Filament[]
   text: string
@@ -55,6 +58,7 @@ const NameKeychainProvider = ({ product, filaments, children }: { product: Produ
   const [status, setStatus] = useState<ViewerStatus>('loading')
   const [activeTab, setActiveTab] = useState<OptionTab | null>(null)
   const [mode, setMode] = useState<ViewMode>('custom')
+  const { captureRef, rememberPreview, getPreviewImage } = usePreviewSnapshot()
   const byId = useCallback((id: string) => filaments.find(item => item.id === id) ?? filaments[0], [filaments])
   const bodyFilament = byId(bodyId)
   const fontFilament = byId(fontColorId)
@@ -73,7 +77,10 @@ const NameKeychainProvider = ({ product, filaments, children }: { product: Produ
   const deleteChar = useCallback(() => setText(current => current.slice(0, -1)), [])
   const toggleTab = useCallback((tab: OptionTab) => setActiveTab(current => current === tab ? null : tab), [])
   const closeDrawer = useCallback(() => setActiveTab(null), [])
-  const toggleMode = useCallback(() => setMode(current => current === 'custom' ? 'photos' : 'custom'), [])
+  const toggleMode = useCallback(() => {
+    if (mode === 'custom') rememberPreview()
+    setMode(mode === 'custom' ? 'photos' : 'custom')
+  }, [mode, rememberPreview])
 
   const handleCta = useCallback(() => {
     const name = text.trim()
@@ -86,6 +93,8 @@ const NameKeychainProvider = ({ product, filaments, children }: { product: Produ
       productSlug: product.slug,
       name: product.name,
       image: product.photos[0]?.src,
+      previewImage: getPreviewImage(mode),
+      customization: { kind: 'name', text: name, fontKey: font.key, bodyFilamentId: bodyFilament.id, fontFilamentId: fontFilament.id },
       summary: `Teks: ${name}`,
       unitPrice: price,
       options: [
@@ -96,9 +105,10 @@ const NameKeychainProvider = ({ product, filaments, children }: { product: Produ
     })
     if (added) toast.success('Ditambahkan ke keranjang.', { action: { label: 'Lihat keranjang', onClick: () => void router.push(ROUTES.CART) } })
     else toast.error('Keranjang belum bisa menyimpan pesanan. Periksa pengaturan penyimpanan browser.')
-  }, [product, text, price, font, bodyFilament, fontFilament, router])
+  }, [product, text, price, font, bodyFilament, fontFilament, router, getPreviewImage, mode])
 
   return <NameKeychainContext.Provider value={{
+    captureRef,
     product, filaments, text, font, bodyFilament, fontFilament, size, status, activeTab, mode, price,
     closeDrawer, toggleMode, setStatus, setSize, setFontKey, setBodyColor, setFontColor, typeChar, deleteChar, toggleTab, handleCta,
   }}>{children}</NameKeychainContext.Provider>

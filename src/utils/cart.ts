@@ -62,8 +62,14 @@ const write = (items: CartItem[]): boolean => {
   return true
 }
 
-export const addCartItem = (item: Omit<CartItem, 'id' | 'addedAt' | 'quantity'>): boolean =>
-  write([...getCartSnapshot(), { ...item, id: crypto.randomUUID(), quantity: 1, addedAt: new Date().toISOString() }])
+export const addCartItem = (item: Omit<CartItem, 'id' | 'addedAt' | 'quantity'>): boolean => {
+  const items = getCartSnapshot()
+  const next = { ...item, id: crypto.randomUUID(), quantity: 1, addedAt: new Date().toISOString() }
+  if (write([...items, next])) return true
+  // Bila thumbnail memenuhi kuota perangkat, barang tetap bisa ditambahkan memakai foto produk.
+  if (next.previewImage) return write([...items, { ...next, previewImage: undefined }])
+  return false
+}
 
 export const updateCartQuantity = (id: string, quantity: number): boolean => {
   const next = Math.min(Math.max(Math.trunc(quantity), 1), MAX_QUANTITY)
@@ -71,6 +77,7 @@ export const updateCartQuantity = (id: string, quantity: number): boolean => {
 }
 
 export const removeCartItem = (id: string): boolean => write(getCartSnapshot().filter(item => item.id !== id))
+export const removeCartItems = (ids: string[]): boolean => write(getCartSnapshot().filter(item => !ids.includes(item.id)))
 
 export const cartCount = (items: CartItem[]) => items.reduce((sum, item) => sum + item.quantity, 0)
 export const cartTotal = (items: CartItem[]) => items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0)

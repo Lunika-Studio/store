@@ -11,6 +11,9 @@ export interface CartItem {
   name: string
   /** Foto utama produk saat ditambahkan ke keranjang (opsional; barang lama tidak punya). */
   image?: string
+  /** Thumbnail desain saat ditambahkan, berupa data URL lokal berukuran kecil. */
+  previewImage?: string
+  customization?: OrderCustomization
   /** Ringkasan kustomisasi, misalnya teks yang dipesan. */
   summary: string
   options: CartItemOption[]
@@ -19,3 +22,5 @@ export interface CartItem {
   quantity: number
   addedAt: string
 }
+import type { OrderCustomization } from './order'
+

@@ -18,6 +18,8 @@ const PageCheckout = ({ shop }: CheckoutPageProps) => <>
 export const getServerSideProps: GetServerSideProps<CheckoutPageProps> = async ({ res }) => {
   res.setHeader('Cache-Control', 'private, no-store')
   const settings = await getShopSettings()
+  // Checkout ditutup: kembalikan ke keranjang, yang menampilkan pemberitahuan dan menonaktifkan tombol Checkout.
+  if (settings.data?.enabled === false) return { redirect: { destination: '/keranjang', permanent: false } }
   return { props: { shop: settings.data } }
 }
 

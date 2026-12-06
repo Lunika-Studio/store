@@ -66,7 +66,7 @@ const BackButton = () => {
   return <Button className="size-11 shrink-0 rounded-full shadow-md" size="icon" variant="outline" onClick={goBack} aria-label="Kembali" title="Kembali"><ArrowLeft aria-hidden="true" /></Button>
 }
 
-const PageContent = () => {
+const PageContent = ({ checkoutOpen }: { checkoutOpen: boolean }) => {
   const items = useCart()
   const [unchecked, setUnchecked] = useState<Set<string>>(new Set())
   const hasItems = items.length > 0
@@ -82,12 +82,16 @@ const PageContent = () => {
   const toggleAll = useCallback(() => setUnchecked(allSelected ? new Set(items.map(item => item.id)) : new Set()), [allSelected, items])
   const router = useRouter()
   const checkout = useCallback(() => {
+    if (!checkoutOpen) {
+      toast.error('Checkout sedang ditutup. Coba lagi nanti.')
+      return
+    }
     if (!saveCheckoutSelection(selected.map(item => item.id))) {
       toast.error('Pilihan belum bisa disimpan. Periksa pengaturan penyimpanan browser.')
       return
     }
     void router.push(ROUTES.CHECKOUT)
-  }, [router, selected])
+  }, [router, selected, checkoutOpen])
 
   return <section className={hasItems ? 'pt-4 pb-28' : 'pt-4 pb-4'}>
     <div className="flex items-center gap-3">
@@ -99,6 +103,7 @@ const PageContent = () => {
       <Button asChild className="mt-4 h-11"><Link href={ROUTES.HOME}>Lihat produk</Link></Button>
     </div>}
     {hasItems && <>
+      {!checkoutOpen && <p role="status" className="mt-4 rounded-md border bg-card p-3 text-sm">Checkout sedang ditutup. Barang di keranjang tetap tersimpan, silakan kembali lagi nanti.</p>}
       <ul className="mt-4 grid gap-2" aria-label="Isi keranjang">{items.map(item => <CartRow key={item.id} item={item} checked={!unchecked.has(item.id)} onToggle={toggle} />)}</ul>
       {/* Bilah bawah mengambang: pilih semua, total barang terpilih, dan tombol checkout, selalu terlihat walau isi keranjang panjang. */}
       <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[700px] -translate-x-1/2 border-t bg-background pb-[env(safe-area-inset-bottom)]">
@@ -111,7 +116,7 @@ const PageContent = () => {
             <p className="text-xs text-muted-foreground">Total · {cartCount(selected)} barang</p>
             <p className="truncate text-lg font-extrabold" aria-live="polite">{formatCurrency(cartTotal(selected))}</p>
           </div>
-          <Button className="h-12 shrink-0 px-4" onClick={checkout} disabled={selected.length === 0}>Checkout</Button>
+          <Button className="h-12 shrink-0 px-4" onClick={checkout} disabled={selected.length === 0 || !checkoutOpen}>{checkoutOpen ? 'Checkout' : 'Ditutup'}</Button>
         </div>
       </div>
     </>}

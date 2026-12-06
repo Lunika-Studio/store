@@ -19,7 +19,7 @@ interface ProductDrawerProps {
 const ProductDrawer = ({ open, onClose, title, description, action = 'close', children }: ProductDrawerProps) => (
   <Drawer open={open} onOpenChange={next => { if (!next) onClose() }}>
     <DrawerContent className="mx-auto max-w-[700px]">
-      <DrawerHeader className="grid grid-cols-[4.5rem_1fr_4.5rem] items-center gap-0 pb-2">
+      <DrawerHeader className="grid grid-cols-[4.5rem_1fr_4.5rem] items-center gap-0 pb-0">
         <span aria-hidden="true" />
         <DrawerTitle className="text-center text-lg font-bold">{title}</DrawerTitle>
         {action === 'close' && <DrawerClose asChild><Button className="size-11 justify-self-end" size="icon" variant="ghost" aria-label="Tutup"><X aria-hidden="true" /></Button></DrawerClose>}
@@ -27,7 +27,7 @@ const ProductDrawer = ({ open, onClose, title, description, action = 'close', ch
         {action === 'none' && <span aria-hidden="true" />}
       </DrawerHeader>
       <DrawerDescription className="sr-only">{description}</DrawerDescription>
-      <div className="overflow-y-auto p-4 pt-0 pb-[calc(1rem+env(safe-area-inset-bottom))]">{children}</div>
+      <div className="overflow-y-auto p-4 pt-2 pb-[calc(1rem+env(safe-area-inset-bottom))]">{children}</div>
     </DrawerContent>
   </Drawer>
 )

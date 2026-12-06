@@ -1,8 +1,10 @@
 import * as THREE from "three";
 import type { PreviewCapture } from "@/types/preview";
 
-const WIDTH = 240;
-const HEIGHT = 320;
+// 2x dari ukuran tampil di keranjang/email supaya tajam di layar retina; latar krem solid agar tidak hitam di mode gelap atau klien tanpa alpha.
+const WIDTH = 480;
+const HEIGHT = 640;
+const BACKGROUND = "#f6ecde";
 
 export const createThumbnailCapture =
   (
@@ -63,7 +65,16 @@ export const createThumbnailCapture =
         );
       }
       context.putImageData(image, 0, 0);
-      return canvas.toDataURL("image/webp", 0.8);
+      const flat = document.createElement("canvas");
+      flat.width = WIDTH;
+      flat.height = HEIGHT;
+      const flatContext = flat.getContext("2d");
+      if (!flatContext) return undefined;
+      flatContext.fillStyle = BACKGROUND;
+      flatContext.fillRect(0, 0, WIDTH, HEIGHT);
+      flatContext.drawImage(canvas, 0, 0);
+      // JPEG: dibaca semua klien email (WebP tidak tampil di Outlook desktop) dan jauh lebih kecil dari PNG.
+      return flat.toDataURL("image/jpeg", 0.9);
     } catch {
       return undefined;
     } finally {

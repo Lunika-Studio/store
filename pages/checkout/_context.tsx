@@ -6,7 +6,7 @@ import { getShippingRates } from '@/services/shipping'
 import type { CartItem } from '@/types/cart'
 import type { CheckoutAddress, GeoPoint, ShippingRate, ShippingRates } from '@/types/shipping'
 import { cartCount, cartTotal, removeCartItems } from '@/utils/cart'
-import { checkoutAttempt, clearCheckoutAttempt } from '@/utils/order'
+import { checkoutAttempt, clearCheckoutAttempt, withPreviews } from '@/utils/order'
 import { TURNSTILE_SITE_KEY } from './_components/turnstile'
 import { createOrder } from '@/services/order'
 import type { CreateOrderInput } from '@/types/order'
@@ -139,7 +139,8 @@ const PageContextProvider = ({ children }: { children: ReactNode }) => {
     placing.current = true
     setIsPlacingOrder(true)
     try {
-      const input: CreateOrderInput = {address,items:items.map(item=>({slug:item.productSlug,quantity:item.quantity,customization:item.customization ?? null})),shipping:{courierCode:selectedRate.courierCode,service:selectedRate.service},expectedTotal:total}
+      const previews = withPreviews(items)
+      const input: CreateOrderInput = {address,items:items.map((item,index)=>({slug:item.productSlug,quantity:item.quantity,customization:item.customization ?? null,...(previews[index] ? {previewImage:previews[index]} : {})})),shipping:{courierCode:selectedRate.courierCode,service:selectedRate.service},expectedTotal:total}
       const attempt = await checkoutAttempt(input)
       const result = await createOrder(input,attempt.key,attempt.token,captchaToken)
       if (!result.status || !result.data) { toast.error(result.message); resetCaptchaRef.current(); return }

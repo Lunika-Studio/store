@@ -66,6 +66,8 @@ export interface CreateOrderInput {
     slug: string;
     quantity: number;
     customization: OrderCustomization | null;
+    /** Snapshot desain (data URL gambar) dari keranjang; server menyimpannya sebagai gambar barang di pesanan dan email. */
+    previewImage?: string;
   }[];
   shipping: { courierCode: string; service: string };
   expectedTotal: number;

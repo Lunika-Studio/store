@@ -11,6 +11,18 @@ export const ORDER_STEPS = [
 export const orderStatusLabel = (status: OrderStatus) =>
   ORDER_STEPS.find((step) => step.status === status)?.label ||
   (status === "expired" ? "Kedaluwarsa" : "Dibatalkan");
+/** Total panjang snapshot yang dikirim per pesanan; sisanya dilewati (pesanan tetap dibuat, gambar barang memakai foto produk). */
+const PREVIEW_BUDGET = 900_000;
+const PREVIEW_MAX = 200_000;
+export const withPreviews = <T extends { previewImage?: string }>(items: T[]) => {
+  let used = 0;
+  return items.map(item => {
+    const image = item.previewImage;
+    if (!image || image.length > PREVIEW_MAX || used + image.length > PREVIEW_BUDGET) return null;
+    used += image.length;
+    return image;
+  });
+};
 export const checkoutAttempt = async (
   input: CreateOrderInput,
 ): Promise<{ key: string; token: string; signature: string }> => {

@@ -9,6 +9,8 @@ import {
   sameOrigin,
 } from "./_session";
 
+export const config = { api: { bodyParser: { sizeLimit: "1500kb" } } };
+
 const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") {

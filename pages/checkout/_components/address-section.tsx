@@ -12,6 +12,7 @@ import { usePageContext } from '../_context'
 import PinPicker from './pin-picker'
 
 const WHATSAPP = /^\+?[0-9]{9,15}$/
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 // Setiap pencarian unik memakai satu hit dari kuota harian ongkir: mulai 4 huruf dan tunggu pembeli selesai mengetik.
 const MIN_SEARCH = 4
 const SEARCH_DELAY_MS = 700
@@ -88,6 +89,7 @@ const AddressForm = () => {
   const { address, saveAddress, cancelEditAddress } = usePageContext()
   const [name, setName] = useState(address?.name ?? '')
   const [whatsapp, setWhatsapp] = useState(address?.whatsapp ?? '')
+  const [email, setEmail] = useState(address?.email ?? '')
   const [destination, setDestination] = useState<ShippingDestination | null>(address?.destination ?? null)
   const [street, setStreet] = useState(address?.street ?? '')
   const [submitted, setSubmitted] = useState(false)
@@ -95,6 +97,7 @@ const AddressForm = () => {
   const errors = {
     name: name.trim().length >= 2 ? '' : 'Isi nama penerima.',
     whatsapp: WHATSAPP.test(whatsapp.trim()) ? '' : 'Nomor WhatsApp 9–15 angka, boleh diawali +.',
+    email: EMAIL.test(email.trim()) ? '' : 'Isi email yang valid untuk kabar progres pesanan.',
     destination: destination ? '' : 'Pilih kecamatan atau kota dari daftar.',
     street: street.trim().length >= 8 ? '' : 'Isi alamat lengkap (jalan, nomor, RT/RW), minimal 8 karakter.',
   }
@@ -104,7 +107,7 @@ const AddressForm = () => {
     event.preventDefault()
     setSubmitted(true)
     if (!valid || !destination) return
-    const next: CheckoutAddress = { name: name.trim(), whatsapp: whatsapp.trim(), destination, street: street.trim() }
+    const next: CheckoutAddress = { name: name.trim(), whatsapp: whatsapp.trim(), email: email.trim().toLowerCase(), destination, street: street.trim() }
     // Titik rumah dipertahankan bila lokasi tujuannya tidak berubah.
     if (address?.location && address.destination.id === destination.id) next.location = address.location
     saveAddress(next)
@@ -120,6 +123,11 @@ const AddressForm = () => {
       <Label className="mb-2 block" htmlFor="address-whatsapp">Nomor WhatsApp</Label>
       <Input className="h-12 bg-card" id="address-whatsapp" type="tel" inputMode="tel" value={whatsapp} onChange={event => setWhatsapp(event.target.value)} autoComplete="tel" maxLength={16} placeholder="081234567890" aria-invalid={submitted && Boolean(errors.whatsapp)} />
       {submitted && errors.whatsapp && <p className="mt-2 text-sm text-destructive" role="alert">{errors.whatsapp}</p>}
+    </div>
+    <div>
+      <Label className="mb-2 block" htmlFor="address-email">Email</Label>
+      <Input className="h-12 bg-card" id="address-email" type="email" inputMode="email" value={email} onChange={event => setEmail(event.target.value)} autoComplete="email" maxLength={254} placeholder="nama@email.com" aria-invalid={submitted && Boolean(errors.email)} />
+      {submitted && errors.email ? <p className="mt-2 text-sm text-destructive" role="alert">{errors.email}</p> : <p className="mt-2 text-xs text-muted-foreground">Kabar progres pesanan dikirim ke email ini.</p>}
     </div>
     <div>
       <DestinationField value={destination} onChange={setDestination} />
@@ -146,6 +154,7 @@ const AddressSummary = () => {
     <div className="rounded-md border bg-card p-3">
       <p className="font-bold wrap-anywhere">{address.name}</p>
       <p className="text-sm text-muted-foreground">{address.whatsapp}</p>
+      <p className="text-sm text-muted-foreground wrap-anywhere">{address.email}</p>
       <p className="mt-2 text-sm wrap-anywhere">{address.street}</p>
       <p className="text-sm text-muted-foreground wrap-anywhere">{destinationLine(address.destination)}</p>
     </div>

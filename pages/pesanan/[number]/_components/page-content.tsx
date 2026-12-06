@@ -124,7 +124,7 @@ const PageContent = () => {
         </div>
       )}
       {!ended && <OrderProgress order={order} />}
-      {order.status !== "payment_verification" && (
+      {(order.status === "awaiting_payment" || ended) && (
         <Card className="gap-0 py-0 shadow-none">
           <CardContent className="p-4">
             <h2 className="text-lg font-bold">

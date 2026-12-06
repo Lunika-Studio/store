@@ -31,7 +31,7 @@ const isAddress = (value: unknown): value is CheckoutAddress => {
   if (!value || typeof value !== 'object') return false
   const address = value as Record<string, unknown>
   const destination = address.destination as Record<string, unknown> | undefined
-  return typeof address.name === 'string' && typeof address.whatsapp === 'string' && typeof address.street === 'string'
+  return typeof address.name === 'string' && typeof address.whatsapp === 'string' && typeof address.email === 'string' && typeof address.street === 'string'
     && Boolean(destination) && Number.isInteger(destination?.id) && typeof destination?.label === 'string'
 }
 

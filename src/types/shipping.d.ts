@@ -35,6 +35,7 @@ export interface GeoPoint { lat: number; lng: number }
 export interface CheckoutAddress {
   name: string
   whatsapp: string
+  email: string
   destination: ShippingDestination
   /** Jalan, nomor rumah, RT/RW, patokan. */
   street: string

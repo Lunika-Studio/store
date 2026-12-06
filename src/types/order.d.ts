@@ -42,6 +42,7 @@ export interface OrderDetail {
   serverTime: string;
   customerName: string;
   whatsapp: string;
+  email: string | null;
   shippingAddress: string;
   destination: CheckoutAddress["destination"];
   location: CheckoutAddress["location"] | null;

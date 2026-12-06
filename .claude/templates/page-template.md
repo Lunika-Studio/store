@@ -11,7 +11,7 @@ import PageContextProvider from './_context'
 import PageContent from './_components/page-content'
 
 const Page<Name> = (props: <Name>PageProps) => {
-  const title = '<Judul> | Lulika Studio'
+  const title = '<Judul> | Lunika Studio'
   const description = '<Deskripsi>'
 
   return (

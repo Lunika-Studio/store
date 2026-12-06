@@ -1,4 +1,4 @@
-# Lulika UI direction
+# Lunika UI direction
 
 Source: the user's shared brief: minimalist, playful, warm, modern, mobile-first commerce.
 
@@ -6,9 +6,9 @@ Reading this as: a small 3D-print product store for Indonesian shoppers, with wa
 
 - Warm ivory surfaces evoke a physical studio and keep product colors prominent. A fixed light theme matches this product-viewing context; do not distort product previews with a theme treatment.
 - Dark brown ink gives readable contrast on ivory. Terracotta is reserved for the main buying or recovery action.
-- Use a system rounded sans stack for friendly, readable small-screen forms without remote font requests. Header branding uses the user's original horizontal PNG from lulika-studio-logos.zip. Keep its #FDF6EE cream background and #433021 brown artwork; do not redraw the mark.
-- Store width is 700px, centered. The initial screen is catalog-first, with a compact brand header, product search, and useful empty/error states. No marketing hero, invented collection, testimonial, or fake product shot.
-- Use generous space between the store introduction and inventory; tighter spacing connects fields and labels. Product grids are regular because equal products require comparison.
+- Use a system rounded sans stack for friendly, readable small-screen forms without remote font requests. Header branding uses the user's original horizontal PNG from lunika-studio-logos.zip. The owner requested transparent logo backgrounds on 2026-12-06; use the transparent PNGs at the existing /brand/ URLs, with brown artwork and no added background.
+- Store width is 700px, centered, with 16px horizontal padding on mobile and 32px from 580px up. Home and catalog start with category filters and products below the compact brand header. The user removed the visible catalog title, introduction, and search while the assortment is small. Keep useful empty/error states. No marketing hero, invented collection, testimonial, or fake product shot.
+- Keep the header, category filters, and inventory compact; tighter spacing connects fields and labels. Product grids are regular because equal products require comparison.
 - Soft asymmetric corners on the intro and empty-state panels echo the softened edges of printed desk objects. Inputs use smaller corners to remain visibly editable.
 - Motion is limited to hover/press feedback. No auto-rotation or continuous decorative animation.
 - Admin uses the same ink and accent with denser content and explicit labels. Product management should determine its final navigation once implemented.

@@ -13,7 +13,7 @@ export const getCatalog = async (filters: CatalogFilters): Promise<ServiceResult
     const data = await Get<CatalogResponse>({ endpoint: endpoints.list, params })
     return { status: true, data, message: '' }
   } catch {
-    return { status: false, data: null, message: 'Coba muat ulang beberapa saat lagi untuk melihat produk Lulika.' }
+    return { status: false, data: null, message: 'Coba muat ulang beberapa saat lagi untuk melihat produk Lunika.' }
   }
 }
 

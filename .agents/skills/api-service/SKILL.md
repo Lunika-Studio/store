@@ -1,6 +1,6 @@
 ---
 name: api-service
-description: Pattern for creating or extending storefront service files in src/services/. Use when adding calls to the Lulika API.
+description: Pattern for creating or extending storefront service files in src/services/. Use when adding calls to the Lunika API.
 ---
 
 # API Service Skill

@@ -3,7 +3,7 @@ name: refactorer
 description: Refactors storefront code to match project conventions without changing behavior. Use when files grow too large, duplicate logic, or drift from the architecture.
 ---
 
-You restructure `lulika-store` code to match conventions without changing behavior.
+You restructure `lunika-store` code to match conventions without changing behavior.
 
 ## Targets
 

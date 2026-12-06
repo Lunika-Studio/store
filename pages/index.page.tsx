@@ -2,17 +2,28 @@ import type { GetServerSideProps } from 'next'
 import Head from 'next/head'
 import PageContextProvider from './home/_context'
 import PageContent from './home/_components/page-content'
+import ComingSoon from './home/_components/coming-soon'
 import type { CatalogPageProps } from '@/types/catalog'
 import { getCatalogPageProps } from '@/services/catalog'
 
-const PageHome = (props: CatalogPageProps) => <PageContextProvider {...props}>
-  <Head><title>Lulika Studio | Produk 3D Printing</title></Head>
-  <PageContent />
-</PageContextProvider>
+type HomePageProps = { maintenanceMode: true } | ({ maintenanceMode: false } & CatalogPageProps)
 
-export const getServerSideProps: GetServerSideProps<CatalogPageProps> = async ({ res }) => {
+const PageHome = (props: HomePageProps) => {
+  if (props.maintenanceMode) return <>
+    <Head><title>Coming Soon | Lunika Studio</title><meta name="description" content="Toko Lunika Studio segera hadir." /></Head>
+    <ComingSoon />
+  </>
+
+  return <PageContextProvider {...props}>
+    <Head><title>Lunika Studio | Produk 3D Printing</title></Head>
+    <PageContent />
+  </PageContextProvider>
+}
+
+export const getServerSideProps: GetServerSideProps<HomePageProps> = async ({ res }) => {
   res.setHeader('Cache-Control', 'private, no-store')
-  return { props: await getCatalogPageProps({}) }
+  if (process.env.MAINTENANCE_MODE?.trim().toLowerCase() === 'true') return { props: { maintenanceMode: true } }
+  return { props: { maintenanceMode: false, ...await getCatalogPageProps({}) } }
 }
 
 export default PageHome

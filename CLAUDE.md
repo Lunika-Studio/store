@@ -1,6 +1,6 @@
-# Lulika Store — Agent Rules
+# Lunika Store — Agent Rules
 
-Customer storefront for Lulika Studio (3D printing products). Structure follows Bareksa `itsukushima` (Next.js pages router). Detailed rules live in `.claude/rules/`.
+Customer storefront for Lunika Studio (3D printing products). Structure follows Bareksa `itsukushima` (Next.js pages router). Detailed rules live in `.claude/rules/`.
 
 ## Tech Stack
 
@@ -26,6 +26,7 @@ pages/                          # Next.js routes (root-level, not in src/)
     index.page.tsx              # "/produk"
     _context.tsx
     _components/page-content.tsx
+  p/[slug]/index.page.tsx       # "/p/:slug" → customizer (registry) or default photo view
 internals/
   api/get.ts                    # HTTP transport, imported as `api/get`
 src/
@@ -33,6 +34,8 @@ src/
     ui/                         # shadcn/ui primitives
     layout/                     # PageLayout
     catalog/, error/            # Reusable feature components
+    molecules/product/          # Shared product UI (stage, footer, drawer, photo carousel)
+    molecules/preview/          # Customizer per product slug (3D etc.) + registry.ts
   config/endpoints.ts           # Environment-level config (API_BASE_URL)
   constants/                    # endpoints.ts (API paths), url.ts (ROUTES)
   hooks/                        # Reusable hooks (useCatalog)
@@ -52,14 +55,15 @@ src/
 
 ## Core Rules
 
+- **shadcn/ui first:** use shadcn/ui for every component; build custom ones only when shadcn has no equivalent. See `.claude/rules/conventions.md`.
 - No global AppContext; state is page-level. `_app.page.tsx` holds layout + global CSS only.
 - Services own all HTTP calls via `Get` from `api/get`; return `{ status, data, message }` and never throw to the page.
 - Components never call services directly — consume via `getServerSideProps`, `_context.tsx`, or hooks.
-- No database passwords or Supabase privileged keys here. The store talks only to the Lulika API (`API_URL`).
+- No database passwords or Supabase privileged keys here. The store talks only to the Lunika API (`API_URL`).
 - Indonesian customer copy, integer IDR. No fabricated products, prices, bank details, reviews, or metrics.
 - Every data view has loading, error, and empty states.
 - Mobile-first, max width 700px centered on desktop. Read `docs/DESIGN.md` before UI changes (antislop "During" mode).
-- No third-party scripts on order pages. Never leak guest order tokens through referrers or URLs (`Referrer-Policy: no-referrer` is set).
+- No third-party scripts on order pages (`/pesanan/*`, where the guest order token lives). The only exception is Cloudflare Turnstile, loaded just on `/checkout` by `pages/checkout/_components/turnstile.tsx`. Note the checkout attempt token sits in `sessionStorage` while placing an order, so keep this script's origin trusted and prefer a CSP limiting `script-src` to `challenges.cloudflare.com`. Never leak guest order tokens through referrers or URLs (`Referrer-Policy: no-referrer` is set).
 - Default export for components/providers/pages; named export for hooks, utils, services, types.
 - No nested ternaries, no `any`, `async/await`, Tailwind only.
 
@@ -67,7 +71,7 @@ src/
 
 | Variable  | Purpose                                 |
 | --------- | --------------------------------------- |
-| `API_URL` | Lulika API base URL (server-side only)  |
+| `API_URL` | Lunika API base URL (server-side only)  |
 
 ## Path Aliases
 

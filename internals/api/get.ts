@@ -1,12 +1,9 @@
-import axios from 'axios'
-import { API_BASE_URL } from '@/config/endpoints'
+import { transport } from './client'
 
-const transport = axios.create({ baseURL: API_BASE_URL, timeout: 6000, headers: { Accept: 'application/json' } })
+interface GetInput { endpoint: string; params?: Record<string, string | number>; headers?: Record<string, string> }
 
-interface GetInput { endpoint: string; params?: Record<string, string | number> }
-
-const Get = async <T>({ endpoint, params }: GetInput): Promise<T> => {
-  const response = await transport.get<T>(endpoint, { params })
+const Get = async <T>({ endpoint, params, headers }: GetInput): Promise<T> => {
+  const response = await transport.get<T>(endpoint, { params, headers })
   return response.data
 }
 

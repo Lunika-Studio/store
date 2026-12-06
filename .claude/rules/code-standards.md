@@ -9,7 +9,7 @@
 ## Security
 
 - Only `API_URL` is configured here; no Supabase keys, no database URLs
-- No third-party scripts on order/checkout pages
+- No third-party scripts on order pages; the single exception is Cloudflare Turnstile on `/checkout` only (never on `/pesanan/*`)
 - Never log or put guest order tokens in query strings or referrers
 
 ## Avoid

@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import Post from "api/post";
+import { clientHeaders } from "api/client-headers";
 import type { OrderDetail } from "@/types/order";
 import {
   isOrderToken,
@@ -21,6 +22,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   }
   const token = req.headers["x-order-token"];
   const key = req.headers["idempotency-key"];
+  const captcha = req.headers["x-turnstile-token"];
   if (
     !isOrderToken(token) ||
     typeof key !== "string" ||
@@ -35,7 +37,14 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     const result = await Post<{ order: OrderDetail }>({
       endpoint: "/v1/orders",
       body: req.body,
-      headers: { "X-Order-Token": token, "Idempotency-Key": key },
+      headers: {
+        "X-Order-Token": token,
+        "Idempotency-Key": key,
+        ...clientHeaders(req),
+        ...(typeof captcha === "string" && captcha.length <= 2048
+          ? { "X-Turnstile-Token": captcha }
+          : {}),
+      },
     });
     setOrderCookie(res, result.order.number, token);
     res.status(201).json(result);

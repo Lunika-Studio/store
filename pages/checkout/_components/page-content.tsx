@@ -1,3 +1,4 @@
+import TurnstileWidget from './turnstile'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { ArrowLeft } from 'lucide-react'
@@ -50,7 +51,7 @@ const SummarySection = () => {
 }
 
 const PageContent = () => {
-  const { hydrated, items, address, editingAddress, total, canOrder, isPlacingOrder, placeOrder, count } = usePageContext()
+  const { hydrated, items, address, editingAddress, total, canOrder, isPlacingOrder, placeOrder, count, setCaptchaToken, registerCaptchaReset, captchaPending } = usePageContext()
   const empty = hydrated && items.length === 0
   return <section className={empty ? 'pt-4 pb-4' : 'pt-4 pb-28'}>
     <div className="flex items-center gap-3">
@@ -67,11 +68,12 @@ const PageContent = () => {
       {address && !editingAddress && <ShippingSection />}
       <OrderSection />
       <SummarySection />
+      <TurnstileWidget onToken={setCaptchaToken} registerReset={registerCaptchaReset} />
     </div>}
     {hydrated && !empty && <div className="fixed bottom-0 left-1/2 z-20 w-full max-w-[700px] -translate-x-1/2 border-t bg-background pb-[env(safe-area-inset-bottom)]">
       <div className="flex items-center justify-between gap-4 px-4 py-3">
         <p className="leading-tight"><span className="block text-xs text-muted-foreground">Total · {count} barang</span><span className="text-xl font-extrabold" aria-live="polite">{formatCurrency(total)}</span></p>
-        <Button className="h-12 px-5" onClick={placeOrder} disabled={!canOrder}>{isPlacingOrder ? 'Membuat pesanan…' : 'Buat pesanan'}</Button>
+        <Button className="h-12 px-5" onClick={placeOrder} disabled={!canOrder}>{isPlacingOrder ? 'Membuat pesanan…' : captchaPending && address ? 'Memverifikasi…' : 'Buat pesanan'}</Button>
       </div>
     </div>}
   </section>

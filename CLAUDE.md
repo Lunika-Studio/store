@@ -63,7 +63,7 @@ src/
 - Indonesian customer copy, integer IDR. No fabricated products, prices, bank details, reviews, or metrics.
 - Every data view has loading, error, and empty states.
 - Mobile-first, max width 700px centered on desktop. Read `docs/DESIGN.md` before UI changes (antislop "During" mode).
-- No third-party scripts on order pages. Never leak guest order tokens through referrers or URLs (`Referrer-Policy: no-referrer` is set).
+- No third-party scripts on order pages (`/pesanan/*`, where the guest order token lives). The only exception is Cloudflare Turnstile, loaded just on `/checkout` (no order token there) by `pages/checkout/_components/turnstile.tsx`. Never leak guest order tokens through referrers or URLs (`Referrer-Policy: no-referrer` is set).
 - Default export for components/providers/pages; named export for hooks, utils, services, types.
 - No nested ternaries, no `any`, `async/await`, Tailwind only.
 

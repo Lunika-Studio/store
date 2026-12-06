@@ -7,6 +7,7 @@ import type { CartItem } from '@/types/cart'
 import type { CheckoutAddress, GeoPoint, ShippingRate, ShippingRates } from '@/types/shipping'
 import { cartCount, cartTotal, removeCartItems } from '@/utils/cart'
 import { checkoutAttempt, clearCheckoutAttempt } from '@/utils/order'
+import { TURNSTILE_SITE_KEY } from './_components/turnstile'
 import { createOrder } from '@/services/order'
 import type { CreateOrderInput } from '@/types/order'
 import { readCheckoutSelection, readSavedAddress, saveAddress as persistAddress } from '@/utils/checkout'
@@ -37,6 +38,9 @@ interface CheckoutContextValue {
   total: number
   canOrder: boolean
   isPlacingOrder: boolean
+  setCaptchaToken: (token: string | null) => void
+  registerCaptchaReset: (reset: () => void) => void
+  captchaPending: boolean
   placeOrder: () => void
 }
 
@@ -46,6 +50,9 @@ const PageContextProvider = ({ children }: { children: ReactNode }) => {
   const router = useRouter()
   const [isPlacingOrder, setIsPlacingOrder] = useState(false)
   const placing = useRef(false)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const resetCaptchaRef = useRef<() => void>(() => undefined)
+  const registerCaptchaReset = useCallback((reset: () => void) => { resetCaptchaRef.current = reset }, [])
   const cart = useCart()
   const [hydrated, setHydrated] = useState(false)
   const [selection, setSelection] = useState<string[]>([])
@@ -101,7 +108,7 @@ const PageContextProvider = ({ children }: { children: ReactNode }) => {
   const selectedRate = rates.status === 'ready' ? rates.data.rates.find(rate => rateKey(rate) === selectedKey) ?? null : null
   const shipping = selectedRate ? selectedRate.price : null
   const total = subtotal + (shipping ?? 0)
-  const canOrder = items.length > 0 && address !== null && !editingAddress && selectedRate !== null && !isPlacingOrder
+  const canOrder = items.length > 0 && address !== null && !editingAddress && selectedRate !== null && !isPlacingOrder && (!TURNSTILE_SITE_KEY || captchaToken !== null)
 
   const saveAddress = useCallback((next: CheckoutAddress) => {
     if (!persistAddress(next)) toast.error('Alamat belum bisa disimpan di perangkat ini. Periksa pengaturan penyimpanan browser.')
@@ -127,21 +134,21 @@ const PageContextProvider = ({ children }: { children: ReactNode }) => {
     try {
       const input: CreateOrderInput = {address,items:items.map(item=>({slug:item.productSlug,quantity:item.quantity,customization:item.customization ?? null})),shipping:{courierCode:selectedRate.courierCode,service:selectedRate.service},expectedTotal:total}
       const attempt = await checkoutAttempt(input)
-      const result = await createOrder(input,attempt.key,attempt.token)
-      if (!result.status || !result.data) { toast.error(result.message); return }
+      const result = await createOrder(input,attempt.key,attempt.token,captchaToken)
+      if (!result.status || !result.data) { toast.error(result.message); resetCaptchaRef.current(); return }
       const navigated = await router.push(`/pesanan/${result.data.order.number}`)
       if (navigated) {
         clearCheckoutAttempt()
         removeCartItems(items.map(item=>item.id))
         toast.success('Pesanan dibuat. Silakan lanjutkan pembayaran QRIS.')
       }
-    } catch { toast.error('Pesanan belum bisa dilanjutkan. Periksa koneksi dan penyimpanan browser, lalu coba lagi.') }
+    } catch { resetCaptchaRef.current(); toast.error('Pesanan belum bisa dilanjutkan. Periksa koneksi dan penyimpanan browser, lalu coba lagi.') }
     finally {placing.current=false;setIsPlacingOrder(false)}
-  }, [canOrder,address,selectedRate,items,total,router])
+  }, [canOrder,address,selectedRate,items,total,router,captchaToken])
 
   return <PageContext.Provider value={{
     hydrated, items, count, subtotal, address, editingAddress, saveAddress, editAddress, cancelEditAddress, setLocation,
-    rates, retryRates, selectedRate, selectRate, shipping, total, canOrder, isPlacingOrder, placeOrder,
+    rates, retryRates, selectedRate, selectRate, shipping, total, canOrder, isPlacingOrder, placeOrder, setCaptchaToken, registerCaptchaReset, captchaPending: Boolean(TURNSTILE_SITE_KEY) && captchaToken === null,
   }}>{children}</PageContext.Provider>
 }
 

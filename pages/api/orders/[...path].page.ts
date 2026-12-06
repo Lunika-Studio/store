@@ -1,6 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import Get from "api/get";
 import Post from "api/post";
+import { clientHeaders } from "api/client-headers";
 import {
   cookieName,
   isOrderNumber,
@@ -46,7 +47,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     return;
   }
   const endpoint = `/v1/orders/${number}`;
-  const headers = { "X-Order-Token": token };
+  const headers = { "X-Order-Token": token, ...clientHeaders(req) };
   try {
     if (action === "payment-submission") {
       res

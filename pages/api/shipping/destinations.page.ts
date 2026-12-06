@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import Get from 'api/get'
+import { clientHeaders } from 'api/client-headers'
 import { API_ENDPOINTS } from '@/constants/endpoints'
 import { sendUpstreamError } from './_proxy'
 
@@ -12,7 +13,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     return
   }
   try {
-    res.status(200).json(await Get({ endpoint: API_ENDPOINTS.SHIPPING_DESTINATIONS, params: { search: String(req.query.search ?? '') } }))
+    res.status(200).json(await Get({ endpoint: API_ENDPOINTS.SHIPPING_DESTINATIONS, params: { search: String(req.query.search ?? '') }, headers: clientHeaders(req) }))
   } catch (error) {
     sendUpstreamError(res, error)
   }

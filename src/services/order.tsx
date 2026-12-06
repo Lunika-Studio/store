@@ -36,11 +36,16 @@ export const createOrder = (
   input: CreateOrderInput,
   key: string,
   token: string,
+  captchaToken?: string | null,
 ) =>
   request<{ order: OrderDetail }>("/api/orders", {
     method: "POST",
     body: JSON.stringify(input),
-    headers: { "Idempotency-Key": key, "X-Order-Token": token },
+    headers: {
+      "Idempotency-Key": key,
+      "X-Order-Token": token,
+      ...(captchaToken ? { "X-Turnstile-Token": captchaToken } : {}),
+    },
   });
 export const getOrder = (number: string) =>
   request<{ order: OrderDetail }>(`/api/orders/${number}`);

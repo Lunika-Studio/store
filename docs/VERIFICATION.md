@@ -291,3 +291,12 @@ No real product assets, browser login, successful catalog fetch, cart, checkout,
 - Pembatas pencarian peta per pengunjung: PASS lokal dengan permintaan serempak (satu klien 429, klien lain 200). Tombol "Hapus alamat tersimpan di perangkat ini": PASS browser (penyimpanan terhapus, form kosong tampil, toast).
 - Header IP asli (`internals/api/client-headers.ts`) dan secret bersama: PASS terhadap API lokal (dua IP, dua kunci); NOT VERIFIED nilai secret sama di Vercel.
 - PASS: typecheck, `next build` produksi di salinan terpisah (semua rute termasuk `/api/orders*` dan `/pesanan/[number]` terbangun). NOT VERIFIED: Safari/iPhone sungguhan (unggah bukti, snapshot JPEG), perangkat sentuh, dan email sungguhan dari sisi pembeli di berbagai klien.
+
+## Pembaruan konteks — 2026-12-06
+
+Bagian di atas adalah log historis. Kunci Turnstile asli sudah terpasang di dev dan diuji pemilik (tanpa VPN otomatis, dengan VPN kotak centang); kesamaan PROXY_SHARED_SECRET api/store sudah dikonfirmasi. Snapshot terkini JPEG 480×640 berlatar krem; alur thumbnail dan pesanan sudah di-commit/push. Safari/iPhone sungguhan dan pemeriksaan browser dengan CSP produksi tetap perlu diuji. Debug berikutnya selalu menggunakan Chrome sesuai permintaan pemilik.
+
+## Logo transparan — 2026-12-06
+
+- Atas permintaan pemilik, ganti isi PNG logo icon, vertical, horizontal dan horizontal-header pada URL /brand/ yang sama di store dan dashboard; tidak mengganti env. Versi transparan dibuat lewat imagegen dari logo asli dan diperiksa visual; PNG RGBA. Header baru 2170×725, atribut ukuran intrinsik disesuaikan.
+- PASS Chrome lokal: logo login memuat di URL lama dan menyatu dengan latar tanpa kotak krem. Belum deploy; URL live memakai file baru setelah deployment repo terkait.

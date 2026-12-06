@@ -201,7 +201,8 @@ const NameViewer = ({ text, fontKey, bodyColor, fontColor, onStatus, onSize }: N
         if (disposed || current !== token) return
         build(font, value)
         statusRef.current('ready')
-      } catch {
+      } catch (error) {
+        if (process.env.NODE_ENV !== 'production') console.error('Pratinjau name keychain gagal dibuat', error)
         if (!disposed && current === token) statusRef.current('error')
       }
     }

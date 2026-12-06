@@ -34,6 +34,29 @@ const circle = (cx: number, cy: number, radius: number): Path =>
     return [cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius] as [number, number]
   }))
 
+// Tata letak per huruf (lebar huruf + kerning), tanpa fitur substitusi font (ligatur, ccmp): font tertentu memakai jenis
+// substitusi yang belum didukung opentype.js dan membuat `font.getPath` melempar error.
+const layoutCommands = (font: Font, text: string) => {
+  const scale = FONT_SIZE / font.unitsPerEm
+  const commands: ReturnType<Font['getPath']>['commands'] = []
+  let x = 0
+  let previous: ReturnType<Font['charToGlyph']> | null = null
+  for (const char of text) {
+    const glyph = font.charToGlyph(char)
+    if (previous) {
+      try {
+        x += font.getKerningValue(previous, glyph) * scale
+      } catch {
+        // Tabel kerning yang tidak bisa dibaca: lanjut tanpa kerning.
+      }
+    }
+    commands.push(...glyph.getPath(x, 0, FONT_SIZE).commands)
+    x += (glyph.advanceWidth ?? 0) * scale
+    previous = glyph
+  }
+  return commands
+}
+
 // Kontur huruf dari font: kurva dipecah jadi garis lurus pendek (sumbu y dibalik agar ke atas).
 const glyphContours = (font: Font, text: string): Path[] => {
   const contours: [number, number][][] = []
@@ -43,7 +66,7 @@ const glyphContours = (font: Font, text: string): Path[] => {
     if (current.length > 2) contours.push(current)
     current = []
   }
-  for (const command of font.getPath(text, 0, 0, FONT_SIZE).commands) {
+  for (const command of layoutCommands(font, text)) {
     if (command.type === 'M') {
       flush()
       last = [command.x!, -command.y!]

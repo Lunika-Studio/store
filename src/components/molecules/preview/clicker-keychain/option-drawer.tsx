@@ -12,7 +12,7 @@ const TextOption = () => {
   const { text, typeChar, deleteChar, closeDrawer } = useClickerContext()
   return <div>
     <Label className="sr-only" htmlFor="clicker-text">Nama</Label>
-    <Input className="h-12 text-base uppercase" id="clicker-text" value={text} readOnly inputMode="none" autoComplete="off" spellCheck={false} placeholder="Ketik namamu" aria-describedby="clicker-text-count" onKeyDown={event => {
+    <Input className="h-12 bg-card text-base uppercase shadow-md" id="clicker-text" value={text} readOnly inputMode="none" autoComplete="off" spellCheck={false} placeholder="Ketik namamu" aria-describedby="clicker-text-count" onKeyDown={event => {
       // Kolom hanya-baca: papan ketik fisik tetap bisa mengetik lewat tombol, papan ketik layar lewat <TextKeyboard />.
       if (event.key === 'Enter') closeDrawer()
       else if (event.key === 'Backspace') deleteChar()

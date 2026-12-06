@@ -1,6 +1,8 @@
-import { Info, Maximize2, Minimize2 } from 'lucide-react'
+import { ArrowLeft, Info, Maximize2, Minimize2 } from 'lucide-react'
+import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
+import { ROUTES } from '@/constants/url'
 
 interface ProductStageProps {
   title: string
@@ -41,9 +43,12 @@ const ProductStage = ({ title, subtitle, infoActive, onInfo, actions, floating, 
 
   return <div ref={stageRef} className="relative -mx-[22px] h-[calc(100dvh-var(--header-h)-var(--footer-h))] min-h-72 overflow-hidden bg-secondary min-[580px]:-mx-8 [&:fullscreen]:mx-0 [&:fullscreen]:h-dvh">
     {children}
-    <div className="pointer-events-none absolute top-4 right-20 left-4">
-      <p className="truncate text-2xl font-extrabold tracking-tight text-foreground/80">{title}</p>
-      {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
+    <div className="pointer-events-none absolute top-3 right-20 left-3 flex items-center gap-2">
+      <Button className="pointer-events-auto size-11 shrink-0 rounded-full shadow-md" size="icon" variant="outline" asChild><Link href={ROUTES.HOME} aria-label="Kembali ke beranda" title="Kembali"><ArrowLeft aria-hidden="true" /></Link></Button>
+      <div className="min-w-0">
+        <p className="truncate text-2xl font-extrabold tracking-tight text-foreground/80">{title}</p>
+        {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
+      </div>
     </div>
     <div className="absolute top-3 right-3 flex flex-col gap-2">
       <Button className="size-11 rounded-full shadow-md" size="icon" variant="outline" onClick={onInfo} aria-expanded={infoActive} aria-label="Info produk" title="Info"><Info aria-hidden="true" /></Button>

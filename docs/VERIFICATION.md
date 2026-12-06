@@ -206,3 +206,13 @@ No real product assets, browser login, successful catalog fetch, cart, checkout,
 - Navigasi bawah global (Beranda/Katalog) dihapus; header dengan logo dan keranjang tetap, dan `/produk` dicapai lewat pencarian di beranda. `PageLayout` memakai prop `flush` (halaman produk, tanpa jarak bawah) menggantikan `hideNav`.
 - Kartu katalog disederhanakan: foto, nama, "Mulai dari" + harga, tombol "Lihat"; sudut `rounded-md` (sebelumnya `rounded-xl`), tanpa bayangan. Label ketersediaan ("Dicetak sesuai pesanan, produksi sekitar N hari.") pindah ke drawer Info di halaman detail (clicker, name keychain, dan tampilan bawaan); `Product` kini punya `availability` dan `productionDays` dari API.
 - PASS (browser pane, 375 px): beranda tanpa navigasi bawah dengan dua kartu sederhana; drawer Info Name Keychain memuat deskripsi, "Dicetak sesuai pesanan, produksi sekitar 3 hari.", dan keterangan harga; `npm run typecheck`. NOT VERIFIED: halaman keranjang tanpa navigasi bawah (belum dibuka lagi), `npm run build` untuk perubahan ini, dan jalur kembali ke beranda dari halaman produk selain logo di header.
+
+## Tombol kembali di halaman produk
+
+- Tombol ikon panah (bulat, sama gayanya dengan ikon di kanan) di sebelah kiri judul produk (`ProductStage`), tautan ke beranda; berlaku untuk semua halaman produk (clicker, name keychain, tampilan bawaan). Dibutuhkan karena navigasi bawah dihapus. PASS (browser pane, 375 px): tombol di sebelah judul dan ukuran, ketuk membuka beranda. NOT VERIFIED: judul panjang (terpotong dengan elipsis), layar penuh, dan perangkat sentuh sungguhan. Tombol selalu ke beranda (bukan riwayat browser).
+
+## Perbaikan font Komik dan shadow input
+
+- Bug: memilih font Komik (Bangers) membuat pratinjau error "Pratinjau 3D belum bisa ditampilkan". Penyebab: `font.getPath` di opentype.js memproses substitusi huruf kontekstual (GSUB lookup 6 format 2) yang belum didukung dan melempar error. `name-plate.ts` sekarang menata huruf sendiri (`charToGlyph`, `advanceWidth`, kerning dengan try/catch) tanpa fitur substitusi, sehingga font lain dengan fitur serupa juga aman. Galat pembuatan model sekarang dicetak ke console saat development.
+- Input teks di drawer (clicker dan name keychain) memakai latar kartu dan `shadow-md` agar terlihat jelas, selaras dengan tombol papan ketik.
+- PASS (browser pane, 375 px, data database): kelima font (Bulat, Tulisan tangan, Retro, Tebal, Komik) menghasilkan model tanpa error; tampilan Komik diperiksa langsung ("LUNIKA" huruf kapital karena font ini hanya punya huruf kapital); typecheck. NOT VERIFIED: `npm run build` untuk perubahan ini, kerning pada font yang tabelnya tidak terbaca, dan perangkat sentuh sungguhan. Ligatur font script (mis. "ff") tidak diterapkan karena substitusi dimatikan.

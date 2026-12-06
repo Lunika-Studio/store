@@ -13,7 +13,7 @@ const TextOption = () => {
   const { text, typeChar, deleteChar, closeDrawer } = useNameKeychainContext()
   return <div>
     <Label className="sr-only" htmlFor="name-text">Nama</Label>
-    <Input className="h-12 text-base" id="name-text" value={text} readOnly inputMode="none" autoComplete="off" spellCheck={false} placeholder="Ketik namamu" aria-describedby="name-text-count" onKeyDown={event => {
+    <Input className="h-12 bg-card text-base shadow-md" id="name-text" value={text} readOnly inputMode="none" autoComplete="off" spellCheck={false} placeholder="Ketik namamu" aria-describedby="name-text-count" onKeyDown={event => {
       // Kolom hanya-baca: papan ketik fisik tetap bisa mengetik lewat tombol, papan ketik layar lewat <TextKeyboard />.
       if (event.key === 'Enter') closeDrawer()
       else if (event.key === 'Backspace') deleteChar()

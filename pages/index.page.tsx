@@ -6,6 +6,7 @@ import ComingSoon from './home/_components/coming-soon'
 import type { CatalogPageProps } from '@/types/catalog'
 import { getCatalogPageProps } from '@/services/catalog'
 import { getShopSettings } from '@/services/shop'
+import { isMaintenanceActive } from '@/utils/shop'
 
 type HomePageProps = { maintenanceMode: true } | ({ maintenanceMode: false } & CatalogPageProps)
 
@@ -23,9 +24,9 @@ const PageHome = (props: HomePageProps) => {
 
 export const getServerSideProps: GetServerSideProps<HomePageProps> = async ({ res }) => {
   res.setHeader('Cache-Control', 'private, no-store')
-  // Mode maintenance diatur owner dari dashboard (Pengaturan). Bila pengaturan tidak terbaca, beranda tetap dimuat apa adanya.
+  // Mode maintenance diatur owner dari dashboard (Pengaturan) dan hanya berlaku di produksi. Bila pengaturan tidak terbaca, beranda tetap dimuat apa adanya.
   const settings = await getShopSettings()
-  if (settings.data?.maintenance) return { props: { maintenanceMode: true } }
+  if (isMaintenanceActive(settings.data)) return { props: { maintenanceMode: true } }
   return { props: { maintenanceMode: false, ...await getCatalogPageProps({}) } }
 }
 

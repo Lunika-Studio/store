@@ -73,3 +73,14 @@ Add a customizable product:
 - Reuse the shared building blocks in `src/components/molecules/product/` (`ProductStage`, `ProductFooter`, `ProductDrawer`, `PhotoCarousel`) and `useStageVars` so layout, icons, drawers, and footer stay consistent.
 - Pricing config comes from the product (`price`, `customization`), never hard-coded in the component. Prices computed in the browser are estimates; the server must recompute at checkout.
 
+### Customizer yang ada
+
+| `preview` | Slug (di `mapping.ts`) | Isi |
+| --- | --- | --- |
+| `clicker-keychain` | `clicker-keychain` | Clicker berkeycap: teks (A–Z/0–9), warna keycap/rumah/huruf |
+| `name-keychain` | `name-keychain` | Papan nama: teks (huruf besar/kecil + spasi, maks 12), font (5 pilihan di `name-keychain/utils/fonts.ts`), warna badan, warna font (gantungan ikut warna font) |
+
+Bagian yang dipakai bersama ada di `src/components/molecules/preview/shared/`: `keychain-hardware.ts` (ring lobster, rantai, kait; geometri dibuat sekali per viewer), `filaments.ts` (default warna dari daftar filament, label), `swatch-group.tsx` (pilihan warna). Papan ketik di drawer ada di `src/components/molecules/product/text-keyboard.tsx` (opsi `mixedCase`, `allowSpace`).
+
+`name-keychain` membangun model dari kontur font: `utils/name-plate.ts` memecah huruf jadi poligon, memperlebar kontur (`clipper-lib`) menjadi dasar papan, menambah telinga berlubang di kiri; huruf diekstrusi timbul di atasnya. Font baru: salin woff + lisensi OFL ke `public/fonts`, tambahkan di `fonts.ts` dan `@font-face` di `main.css`.
+

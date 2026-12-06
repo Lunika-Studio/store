@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { parse, type Font } from 'opentype.js'
 import { CELL, HEIGHT, LUG_EXTENT, PITCH } from './utils/dimensions'
+import { createHardwareKit, RING_DROP, RING_RADIUS } from '../shared/keychain-hardware'
 import { createLetterGeometry } from './utils/letter-geometry'
 
 export type ViewerStatus = 'loading' | 'ready' | 'error'
@@ -39,11 +40,7 @@ const LUG_BEVEL = 0.8
 const LUG_OVERLAP = 1.5
 // Tinggi kait, rantai, dan ring di sumbu berdiri (tengah telinga); ring besar sedikit lebih rendah.
 const HARDWARE_Y = LUG_HEIGHT / 2
-// Kait lobster kecil (panjang 13 mm, lebar 9,2 mm) dan ring lobster besar (diameter luar ±18 mm), mengikuti gantungan acuan.
-const CLAW_HALF_LENGTH = 6.5
-const CLAW_HALF_WIDTH = 4.6
-const RING_RADIUS = 8
-const RING_DROP = 0.3
+const RING_EXTENT = RING_RADIUS * 2 + 5.5
 
 interface Key { group: THREE.Group; offset: number; pressed: boolean }
 
@@ -71,29 +68,6 @@ const roundedBlock = (size: number, height: number, radius: number, bevel: numbe
   geometry.rotateX(-Math.PI / 2)
   geometry.translate(0, bevel, 0)
   return geometry
-}
-
-// Kait lobster di bidang XY: lonjong yang lebih gemuk di ujung +x (sisi yang mengait ke telinga) dan mengecil ke arah mata kait.
-const lobsterClaw = (halfLength: number, halfWidth: number, tube: number) => {
-  const points: THREE.Vector3[] = []
-  for (let index = 0; index < 40; index += 1) {
-    const angle = (index / 40) * Math.PI * 2
-    const cos = Math.cos(angle)
-    points.push(new THREE.Vector3(halfLength * cos, halfWidth * Math.sin(angle) * (0.8 + 0.2 * cos), 0))
-  }
-  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, true), 96, tube, 12, true)
-}
-
-// Kurva lonjong berujung membulat di bidang XY untuk kait dan mata rantai.
-const stadium = (length: number, width: number, tube: number) => {
-  const points: THREE.Vector3[] = []
-  for (let index = 0; index < 28; index += 1) {
-    const angle = (index / 28) * Math.PI * 2
-    const cos = Math.cos(angle)
-    const sin = Math.sin(angle)
-    points.push(new THREE.Vector3(Math.sign(cos) * Math.abs(cos) ** 0.6 * (length / 2), Math.sign(sin) * Math.abs(sin) ** 0.6 * (width / 2), 0))
-  }
-  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, true), 72, tube, 10, true)
 }
 
 // Telinga: stadium (pangkal melebur ke dinding rumah, ujung membulat) dengan lubang bulat, tepi dibevel supaya tidak tajam.
@@ -179,13 +153,7 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus }: 
     wallGeometry.translate(0, FLOOR_HEIGHT, 0)
     const keyGeometry = roundedBlock(KEY_SIZE, KEY_HEIGHT, 6, 2.4)
     const lugGeometry = createLugGeometry()
-    const clawGeometry = lobsterClaw(CLAW_HALF_LENGTH, CLAW_HALF_WIDTH, 0.8)
-    const eyeGeometry = new THREE.TorusGeometry(1.3, 0.5, 10, 28)
-    const linkGeometry = stadium(6, 3.2, 0.45)
-    const ringGeometry = new THREE.TorusGeometry(RING_RADIUS, 1.05, 16, 64)
-    const heartGeometry = new THREE.SphereGeometry(1, 24, 16)
-    const leverGeometry = new THREE.BoxGeometry(3.4, 1, 1.2)
-    const triggerGeometry = new THREE.CapsuleGeometry(0.8, 3.6, 6, 12)
+    const hardwareKit = createHardwareKit(hardwareMaterial)
     const letterCache = new Map<string, THREE.BufferGeometry>()
 
     // Pohon objek: tilt (ayunan, sumbu dunia) -> orient (berdiri menghadap kamera) -> spin (putar di sumbu panjang) -> model.
@@ -248,57 +216,17 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus }: 
       return mesh
     }
 
-    // Telinga di rumah -> kait lobster (masuk ke lubang telinga) -> mata kait -> tiga mata rantai -> ring lobster besar
-    // (lingkaran dengan pangkal berbentuk hati, tuas pembuka di samping, dan mata kecil tempat rantai menggantung).
-    // Bidang tiap bagian bergantian supaya saling mengait. Mengembalikan posisi pivot (mata ring besar) pada sumbu panjang.
+    // Telinga di rumah -> kait lobster (masuk ke lubang telinga) -> rantai -> ring lobster besar (lihat shared/keychain-hardware.ts).
+    // Mengembalikan posisi pivot (mata ring besar) pada sumbu panjang.
     const buildHardware = (endX: number) => {
-      const hardware = new THREE.Group()
-      hardware.rotation.y = -Math.PI / 2
-      model.add(hardware)
-      const staticHardware = new THREE.Group()
-      staticHardware.rotation.y = -Math.PI / 2
-      ringModel.add(staticHardware)
-
-      const y = HARDWARE_Y
       const lugX = endX - (LUG_EXTENT - LUG_RADIUS)
-      addMesh(hardware, lugGeometry, housingMaterial, lugX, 0, 0)
-
-      // Ujung gemuk kait berada di dalam lubang dan melingkari dinding telinga di sisi luar lubang (bidang XY, searah lubang).
-      const clawX = lugX + 1.2 - CLAW_HALF_LENGTH
-      addMesh(hardware, clawGeometry, hardwareMaterial, clawX, y, 0)
-      const clawLever = addMesh(hardware, leverGeometry, hardwareMaterial, clawX + 1, y + CLAW_HALF_WIDTH * 0.85, 0)
-      clawLever.rotation.z = -0.25
-      const clawEyeX = clawX - CLAW_HALF_LENGTH - 1.1
-      const clawEye = addMesh(hardware, eyeGeometry, hardwareMaterial, clawEyeX, y, 0)
-      clawEye.rotation.x = Math.PI / 2
-
-      // Mata rantai pertama tegak lurus mata kait, berikutnya bergantian.
-      let rightEnd = clawEyeX + 0.6
-      let leftEnd = rightEnd
-      for (let index = 0; index < 3; index += 1) {
-        const centerX = rightEnd - 3
-        const link = addMesh(hardware, linkGeometry, hardwareMaterial, centerX, y, 0)
-        if (index % 2 === 1) link.rotation.x = Math.PI / 2
-        leftEnd = centerX - 3
-        rightEnd = leftEnd + 1.5
-      }
-
-      // Mata ring besar mengait mata rantai terakhir (bidang menghadap kamera), lalu pangkal hati dan lingkaran besar.
-      const y2 = y - RING_DROP
-      const ringEyeX = leftEnd + 0.6
-      const ringEye = addMesh(staticHardware, eyeGeometry, hardwareMaterial, ringEyeX, y2, 0)
-      ringEye.rotation.x = Math.PI / 2
-      const baseX = ringEyeX - 3.2
-      const heart = addMesh(staticHardware, heartGeometry, hardwareMaterial, baseX + 1.1, y2, 0)
-      heart.scale.set(2.2, 1.35, 2.9)
-      const ringCenter = baseX - RING_RADIUS
-      const ring = addMesh(staticHardware, ringGeometry, hardwareMaterial, ringCenter, y2, 0)
-      ring.rotation.x = Math.PI / 2
-      // Tuas pembuka menonjol ke samping dekat pangkal, seperti ring lobster asli.
-      const trigger = addMesh(staticHardware, triggerGeometry, hardwareMaterial, baseX - 1.6, y2, 5.4)
-      trigger.rotation.x = Math.PI / 2
-      trigger.rotation.z = 0.9
-      return ringEyeX
+      const parts = hardwareKit.build(lugX, HARDWARE_Y)
+      parts.swinging.rotation.y = -Math.PI / 2
+      parts.fixed.rotation.y = -Math.PI / 2
+      model.add(parts.swinging)
+      ringModel.add(parts.fixed)
+      addMesh(parts.swinging, lugGeometry, housingMaterial, lugX, 0, 0)
+      return parts.pivotX
     }
 
     const build = (value: string) => {
@@ -329,7 +257,7 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus }: 
       // Titik pivot (ujung bawah ring) menjadi asal koordinat dunia.
       model.position.set(0, -(HARDWARE_Y - RING_DROP), -pivotZ)
       ringModel.position.copy(model.position)
-      extents = { top: RING_RADIUS * 2 + 5.5, bottom: width / 2 - pivotZ }
+      extents = { top: RING_EXTENT, bottom: width / 2 - pivotZ }
 
       // Sedikit goyangan saat model baru terpasang, supaya terasa menggantung.
       swing.vz += 0.6
@@ -511,7 +439,8 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus }: 
       clearModel()
       for (const geometry of letterCache.values()) geometry.dispose()
       for (const material of [housingMaterial, keyMaterial, letterMaterial, hardwareMaterial]) material.dispose()
-      for (const geometry of [floorGeometry, wallGeometry, keyGeometry, lugGeometry, clawGeometry, eyeGeometry, linkGeometry, ringGeometry, heartGeometry, leverGeometry, triggerGeometry]) geometry.dispose()
+      for (const geometry of [floorGeometry, wallGeometry, keyGeometry, lugGeometry]) geometry.dispose()
+      hardwareKit.dispose()
       environment.dispose()
       pmrem.dispose()
       renderer.dispose()

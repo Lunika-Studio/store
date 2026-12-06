@@ -10,6 +10,7 @@ const Loading = () => null
 // daftarkan di sini, lalu tambahkan baris di `mapping.ts`. `ssr: false` karena preview memakai WebGL.
 const previews: Record<string, ComponentType<CustomizerProps>> = {
   'clicker-keychain': dynamic(() => import('./clicker-keychain'), { ssr: false, loading: Loading }),
+  'name-keychain': dynamic(() => import('./name-keychain'), { ssr: false, loading: Loading }),
 }
 
 export const getCustomizer = (slug: string): ComponentType<CustomizerProps> | null => {

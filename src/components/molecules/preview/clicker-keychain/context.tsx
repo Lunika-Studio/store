@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { ROUTES } from '@/constants/url'
 import type { Filament, Product } from '@/types/product'
 import { addCartItem } from '@/utils/cart'
+import { filamentLabel, pickDefaultFilament } from '../shared/filaments'
 import type { ViewerStatus } from './clicker-viewer'
 import { clickerPrice } from './utils/pricing'
 
@@ -14,10 +15,7 @@ export type ViewMode = 'custom' | 'photos'
 /** Nama filament yang jadi pilihan awal bila ada; selain itu filament pertama/kedua dari daftar. */
 const DEFAULT_KEY = 'Pink'
 const DEFAULT_LETTER = 'Putih'
-const pickDefault = (filaments: Filament[], name: string, fallback: number) =>
-  (filaments.find(item => item.name === name) ?? filaments[fallback] ?? filaments[0]).id
-export const filamentLabel = (filament: Filament) => `${filament.name} · ${filament.material}`
-
+export { filamentLabel }
 export const CHAR_PATTERN = /^[A-Za-z0-9]$/
 
 interface ClickerContextValue {
@@ -51,9 +49,9 @@ const ClickerContext = createContext<ClickerContextValue | null>(null)
 const ClickerProvider = ({ product, filaments, children }: { product: Product; filaments: Filament[]; children: ReactNode }) => {
   const router = useRouter()
   const [text, setText] = useState('LUNIKA')
-  const [keyId, setKeyColor] = useState(() => pickDefault(filaments, DEFAULT_KEY, 0))
-  const [housingId, setHousingColor] = useState(() => pickDefault(filaments, DEFAULT_KEY, 0))
-  const [letterId, setLetterColor] = useState(() => pickDefault(filaments, DEFAULT_LETTER, 1))
+  const [keyId, setKeyColor] = useState(() => pickDefaultFilament(filaments, DEFAULT_KEY, 0))
+  const [housingId, setHousingColor] = useState(() => pickDefaultFilament(filaments, DEFAULT_KEY, 0))
+  const [letterId, setLetterColor] = useState(() => pickDefaultFilament(filaments, DEFAULT_LETTER, 1))
   const byId = useCallback((id: string) => filaments.find(item => item.id === id) ?? filaments[0], [filaments])
   const keyFilament = byId(keyId)
   const housingFilament = byId(housingId)

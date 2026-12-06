@@ -2,6 +2,13 @@
 @import "tw-animate-css";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Font untuk pilihan font di preview name keychain (berkas yang sama dipakai membangun model 3D). Lisensi SIL OFL ada di public/fonts. */
+@font-face { font-family: 'Fredoka Name'; src: url('/fonts/fredoka-700.woff') format('woff'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Pacifico Name'; src: url('/fonts/pacifico-400.woff') format('woff'); font-display: swap; }
+@font-face { font-family: 'Lobster Name'; src: url('/fonts/lobster-400.woff') format('woff'); font-display: swap; }
+@font-face { font-family: 'Anton Name'; src: url('/fonts/anton-400.woff') format('woff'); font-display: swap; }
+@font-face { font-family: 'Bangers Name'; src: url('/fonts/bangers-400.woff') format('woff'); font-display: swap; }
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

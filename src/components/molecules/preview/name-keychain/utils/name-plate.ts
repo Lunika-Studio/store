@@ -5,8 +5,8 @@ import type { Font } from 'opentype.js'
 // Semua ukuran dalam mm. Huruf timbul di atas dasar yang mengikuti kontur teks (offset), dengan telinga berlubang di sisi kiri.
 export const FONT_SIZE = 16
 export const MARGIN = 2.4
-export const BASE_THICKNESS = 2.2
-export const LETTER_RAISE = 1.4
+export const BASE_THICKNESS = 3
+export const LETTER_RAISE = 2
 export const LUG_RADIUS = 3.9
 export const LUG_HOLE = 1.7
 /** Jarak pusat lubang ke tepi kiri dasar. */

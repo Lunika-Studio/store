@@ -11,6 +11,7 @@ import { pickDefaultFilament } from '@/components/molecules/preview/shared/filam
 import { getFilaments } from '@/services/filament'
 import { getProduct } from '@/services/product'
 import { getSharedDesign } from '@/services/share'
+import type { CharacterOption } from '@/components/molecules/preview/clicker-keychain/utils/characters'
 import type { Filament } from '@/types/product'
 import { formatCurrency } from '@/utils/number'
 import { parseClickerDesign, parseNameDesign, type DesignQuery } from '@/utils/share-design'
@@ -101,6 +102,16 @@ const loadPhoto = async (url: string | null | undefined) => {
   }
 }
 
+// Daftar karakter dibaca dari berkas yang sama dengan preview; kosong bila tidak ada.
+const loadCharacters = async (): Promise<CharacterOption[]> => {
+  try {
+    const data: unknown = JSON.parse(await readFile(path.join(process.cwd(), 'public', 'models', 'characters', 'characters.json'), 'utf8'))
+    return Array.isArray(data) ? data as CharacterOption[] : []
+  } catch {
+    return []
+  }
+}
+
 const handler = async (req: NextApiRequest, res: NextApiResponse) => {
   const slug = String(req.query.slug ?? '')
   const kind = PREVIEW_MAPPINGS.find(item => item.slug === slug)?.preview
@@ -141,6 +152,15 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
       { label: 'Warna badan', value: body.name, color: body.colorHex },
       { label: 'Warna font', value: ink.name, color: ink.colorHex },
     ]}><NamePlate text={text} family={font.key === 'fredoka' ? 'Fredoka' : font.family} body={body.colorHex} ink={ink.colorHex} /></Frame>
+  } else if (kind === 'character-keychain') {
+    const design = parseClickerDesign(query, list)
+    const text = design.text ?? 'LUNIKA'
+    const characters = await loadCharacters()
+    const character = characters.find(item => item.key === design.character) ?? characters[0] ?? null
+    element = <Frame title={name} logo={logo} photo={photo} size={formatClickerSize(text.length, character)} price={clickerPrice(product.data, text.length)} details={[
+      { label: 'Teks', value: text },
+      ...(character ? [{ label: 'Karakter', value: character.label }] : []),
+    ]}><Clicker text={text} key_={character?.colors.keycap ?? '#ffe3c2'} housing={character?.colors.house ?? '#ff6fa5'} letter={character?.colors.letter ?? '#ffffff'} /></Frame>
   } else {
     const design = parseClickerDesign(query, list)
     const text = design.text ?? 'LUNIKA'

@@ -1,5 +1,5 @@
 import { useRouter } from 'next/router'
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { ROUTES } from '@/constants/url'
 import { usePreviewSnapshot } from '@/hooks/usePreviewSnapshot'
@@ -10,10 +10,14 @@ import type { ShareDraft } from '@/types/share'
 import { CLICKER_MAX_LENGTH, compactParams, parseClickerDesign } from '@/utils/share-design'
 import { filamentLabel, pickDefaultFilament } from '../shared/filaments'
 import type { ViewerStatus } from './clicker-viewer'
+import { loadCharacterManifest, type CharacterOption } from './utils/characters'
 import { clickerPrice } from './utils/pricing'
 
 export const MAX_LENGTH = CLICKER_MAX_LENGTH
-export type OptionTab = 'text' | 'color' | 'info'
+export type OptionTab = 'text' | 'color' | 'info' | 'character'
+export type ClickerVariant = 'clicker' | 'character'
+/** Panjang teks varian karakter: minimal 1 (CTA butuh teks), maksimal 7 (rumah terpanjang yang tersedia untuk varian ini). */
+export const CHARACTER_MAX_LENGTH = 7
 export type ViewMode = 'custom' | 'photos'
 
 /** Nama filament yang jadi pilihan awal bila ada; selain itu filament pertama/kedua dari daftar. */
@@ -23,6 +27,13 @@ export { filamentLabel }
 export const CHAR_PATTERN = /^[A-Za-z0-9]$/
 
 interface ClickerContextValue {
+  variant: ClickerVariant
+  maxLength: number
+  characters: CharacterOption[]
+  character: CharacterOption | null
+  setCharacter: (key: string) => void
+  /** Varian karakter: warna ikut karakter, jadi pilihan warna tidak ditampilkan. */
+  colorsLocked: boolean
   captureRef: PreviewCaptureRef
   product: Product
   filaments: Filament[]
@@ -52,14 +63,18 @@ interface ClickerContextValue {
 
 const ClickerContext = createContext<ClickerContextValue | null>(null)
 
-const ClickerProvider = ({ product, filaments, design, children }: { product: Product; filaments: Filament[]; design?: Record<string, string>; children: ReactNode }) => {
+const ClickerProvider = ({ product, filaments, design, variant = 'clicker', children }: { product: Product; filaments: Filament[]; design?: Record<string, string>; variant?: ClickerVariant; children: ReactNode }) => {
   const router = useRouter()
   // Tautan yang dibagikan membawa desain di query (`?t=…`); selain itu mulai dari desain bawaan.
   const [shared] = useState(() => parseClickerDesign(design ?? router.query, filaments))
-  const [text, setText] = useState(shared.text ?? 'LUNIKA')
+  const maxLength = variant === 'character' ? CHARACTER_MAX_LENGTH : MAX_LENGTH
+  const [text, setText] = useState((shared.text ?? 'LUNIKA').slice(0, maxLength))
   const [keyId, setKeyColor] = useState(() => shared.keyId ?? pickDefaultFilament(filaments, DEFAULT_KEY, 0))
   const [housingId, setHousingColor] = useState(() => shared.housingId ?? pickDefaultFilament(filaments, DEFAULT_KEY, 0))
   const [letterId, setLetterColor] = useState(() => shared.letterId ?? pickDefaultFilament(filaments, DEFAULT_LETTER, 1))
+  const [characters, setCharacters] = useState<CharacterOption[]>([])
+  const [characterKey, setCharacterKey] = useState<string | null>(null)
+  const character = useMemo(() => characters.find(item => item.key === characterKey) ?? null, [characters, characterKey])
   const byId = useCallback((id: string) => filaments.find(item => item.id === id) ?? filaments[0], [filaments])
   const keyFilament = byId(keyId)
   const housingFilament = byId(housingId)
@@ -72,8 +87,8 @@ const ClickerProvider = ({ product, filaments, design, children }: { product: Pr
 
   // Teks hanya berubah lewat dua fungsi ini (papan ketik di drawer atau papan ketik fisik), jadi selalu A–Z/0–9 dan maksimal MAX_LENGTH.
   const typeChar = useCallback((char: string) => {
-    if (CHAR_PATTERN.test(char)) setText(current => current.length < MAX_LENGTH ? current + char.toUpperCase() : current)
-  }, [])
+    if (CHAR_PATTERN.test(char)) setText(current => current.length < maxLength ? current + char.toUpperCase() : current)
+  }, [maxLength])
   const deleteChar = useCallback(() => setText(current => current.slice(0, -1)), [])
   const toggleTab = useCallback((tab: OptionTab) => setActiveTab(current => current === tab ? null : tab), [])
   const closeDrawer = useCallback(() => setActiveTab(null), [])
@@ -82,10 +97,28 @@ const ClickerProvider = ({ product, filaments, design, children }: { product: Pr
     setMode(mode === 'custom' ? 'photos' : 'custom')
   }, [mode, rememberPreview])
 
+  const setCharacter = useCallback((key: string) => {
+    if (characters.some(item => item.key === key)) setCharacterKey(key)
+  }, [characters])
+  useEffect(() => {
+    if (variant !== 'character') return
+    let cancelled = false
+    void loadCharacterManifest().then(list => {
+      if (cancelled || list.length === 0) return
+      setCharacters(list)
+      setCharacterKey(list.find(item => item.key === shared.character)?.key ?? list[0].key)
+    })
+    return () => { cancelled = true }
+  }, [variant])
+
   const handleCta = useCallback(() => {
     if (text.length === 0) {
       setMode('custom')
       setActiveTab('text')
+      return
+    }
+    if (variant === 'character') {
+      toast.info('Pemesanan Character Keychain belum dibuka. Tampilan 3D ini masih uji coba.')
       return
     }
     const added = addCartItem({
@@ -104,18 +137,19 @@ const ClickerProvider = ({ product, filaments, design, children }: { product: Pr
     })
     if (added) toast.success('Ditambahkan ke keranjang.', { action: { label: 'Lihat keranjang', onClick: () => void router.push(ROUTES.CART) } })
     else toast.error('Keranjang belum bisa menyimpan pesanan. Periksa pengaturan penyimpanan browser.')
-  }, [product, text, price, keyFilament, housingFilament, letterFilament, router, getPreviewImage, mode])
+  }, [product, text, price, keyFilament, housingFilament, letterFilament, router, getPreviewImage, mode, variant])
 
   const getShareDraft = useCallback((): ShareDraft => {
     const image = getShareImage(mode) ?? product.photos[0]?.src
     if (!text) return { title: product.name, productName: product.name, image }
-    const params = compactParams({ t: text, k: keyFilament.id, h: housingFilament.id, l: letterFilament.id })
+    const params = variant === 'character' && character ? compactParams({ t: text, ch: character.key }) : compactParams({ t: text, k: keyFilament.id, h: housingFilament.id, l: letterFilament.id })
     return { title: `${text} · ${product.name}`, productName: product.name, image, design: { slug: product.slug, params } }
-  }, [text, keyFilament, housingFilament, letterFilament, product, mode, getShareImage])
+  }, [text, keyFilament, housingFilament, letterFilament, product, mode, getShareImage, variant, character])
 
   return <ClickerContext.Provider value={{
+    variant, maxLength, characters, character, setCharacter,
     captureRef,
-    product, filaments, text, keyFilament, housingFilament, letterFilament, keyColor: keyFilament.colorHex, housingColor: housingFilament.colorHex, letterColor: letterFilament.colorHex, status, activeTab, mode, price,
+    product, filaments, text, keyFilament, housingFilament, letterFilament, keyColor: character?.colors.keycap ?? keyFilament.colorHex, housingColor: character?.colors.house ?? housingFilament.colorHex, letterColor: character?.colors.letter ?? letterFilament.colorHex, colorsLocked: variant === 'character' && character !== null, status, activeTab, mode, price,
     closeDrawer, toggleMode, setStatus, setKeyColor, setHousingColor, setLetterColor, typeChar, deleteChar, toggleTab, handleCta, getShareDraft,
   }}>{children}</ClickerContext.Provider>
 }

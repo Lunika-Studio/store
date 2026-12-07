@@ -106,7 +106,7 @@ const ClickerProvider = ({ product, filaments, design, variant = 'clicker', chil
     void loadCharacterManifest().then(list => {
       if (cancelled || list.length === 0) return
       setCharacters(list)
-      setCharacterKey(list[0].key)
+      setCharacterKey(list.find(item => item.key === shared.character)?.key ?? list[0].key)
     })
     return () => { cancelled = true }
   }, [variant])
@@ -142,9 +142,9 @@ const ClickerProvider = ({ product, filaments, design, variant = 'clicker', chil
   const getShareDraft = useCallback((): ShareDraft => {
     const image = getShareImage(mode) ?? product.photos[0]?.src
     if (!text) return { title: product.name, productName: product.name, image }
-    const params = compactParams({ t: text, k: keyFilament.id, h: housingFilament.id, l: letterFilament.id })
+    const params = variant === 'character' && character ? compactParams({ t: text, ch: character.key }) : compactParams({ t: text, k: keyFilament.id, h: housingFilament.id, l: letterFilament.id })
     return { title: `${text} · ${product.name}`, productName: product.name, image, design: { slug: product.slug, params } }
-  }, [text, keyFilament, housingFilament, letterFilament, product, mode, getShareImage])
+  }, [text, keyFilament, housingFilament, letterFilament, product, mode, getShareImage, variant, character])
 
   return <ClickerContext.Provider value={{
     variant, maxLength, characters, character, setCharacter,

@@ -15,6 +15,9 @@ export interface CharacterOption {
   label: string
   /** Berkas .glb di CHARACTERS_PATH: karakter menggantikan telinga gantungan di ujung rumah, ujung badan rumah di z = 0. */
   file: string
+  /** Panjang karakter di atas ujung badan rumah, sampai puncak gantungan (mm), dan lebar terbesarnya (mm). Dipakai untuk ukuran yang ditampilkan. */
+  length?: number
+  width?: number
   /** Jarak dari ujung badan rumah ke tengah lubang gantungan karakter (mm). */
   loopOffset: number
   /** Geseran samping tengah lubang dari garis tengah rumah (mm). */

@@ -24,7 +24,7 @@ const Content = () => {
   return <div style={style}>
     <ProductStage
       title={product.name}
-      subtitle={isCustom && hasText ? formatClickerSize(text.length) : undefined}
+      subtitle={isCustom && hasText ? formatClickerSize(text.length, character) : undefined}
       watermark={isCustom}
       infoActive={activeTab === 'info'}
       onInfo={() => toggleTab('info')}

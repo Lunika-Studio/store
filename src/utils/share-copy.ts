@@ -11,6 +11,10 @@ export const shareCardTitle = (slug: string, text: string | undefined): string |
     const name = cleanNameText(text)
     return name ? `Gantungan ${name} bikinanku ✨` : undefined
   }
+  if (preview === 'character-keychain') {
+    const name = cleanClickerText(text)
+    return name ? `Karakter ${name} bikinanku ✨` : undefined
+  }
   if (preview === 'clicker-keychain') {
     const name = cleanClickerText(text)
     return name ? `Clicker ${name} bikinanku ✨` : undefined
@@ -18,8 +22,9 @@ export const shareCardTitle = (slug: string, text: string | undefined): string |
   return undefined
 }
 
-/** Pesan WhatsApp (tebal dengan tanda bintang); tanpa nama desain, pesan umum tentang produk. */
+/** Pesan WhatsApp (tebal dengan tanda bintang); tanpa nama desain, pesan umum tentang produk.
+ * Emoji sengaja dari blok BMP (✨ U+2728, ⬇️ U+2B07): emoji 4-byte (mis. 😆 👇) hilang jadi "�" di WhatsApp desktop lewat wa.me. */
 export const whatsappMessage = (productName: string, designText: string | undefined, url: string) =>
   designText
-    ? `Liat deh gantungan bikinanku, namanya *${designText}* 😆 Kamu juga bisa bikin versimu sendiri di sini 👇\n${url}`
-    : `Liat deh ${productName} di Lunika Studio 👇\n${url}`
+    ? `Liat deh gantungan bikinanku, namanya *${designText}* ✨ Kamu juga bisa bikin versimu sendiri di sini ⬇️\n${url}`
+    : `Liat deh ${productName} di Lunika Studio ⬇️\n${url}`

@@ -22,7 +22,7 @@ const filamentId = (query: DesignQuery, key: string, filaments: Filament[]) => {
 }
 
 export interface NameDesign { text?: string; fontKey?: string; bodyId?: string; fontColorId?: string; size?: { length: number; width: number; height: number } }
-export interface ClickerDesign { text?: string; keyId?: string; housingId?: string; letterId?: string }
+export interface ClickerDesign { text?: string; keyId?: string; housingId?: string; letterId?: string; /** Kunci karakter (varian Character Keychain). */ character?: string }
 
 // Ukuran name keychain dihitung di browser dari bentuk huruf, jadi ikut di tautan dalam mm bulat (`z=58x17x4`).
 const parseSize = (value: string | undefined) => {
@@ -45,6 +45,7 @@ export const parseClickerDesign = (query: DesignQuery, filaments: Filament[]): C
   keyId: filamentId(query, 'k', filaments),
   housingId: filamentId(query, 'h', filaments),
   letterId: filamentId(query, 'l', filaments),
+  character: /^[a-z0-9-]{1,24}$/.test(one(query, 'ch') ?? '') ? one(query, 'ch') : undefined,
 })
 
 /** Parameter desain tanpa nilai kosong. */
@@ -62,7 +63,7 @@ export const sizeParam = (size: { length: number; width: number; height: number 
   size ? `${Math.round(size.length)}x${Math.round(size.width)}x${Math.round(size.height)}` : undefined
 
 /** Query pratinjau (hanya kunci desain yang dikenal) untuk tautan gambar og:image. */
-const DESIGN_KEYS = ['t', 'f', 'b', 'c', 'z', 'k', 'h', 'l']
+const DESIGN_KEYS = ['t', 'f', 'b', 'c', 'z', 'k', 'h', 'l', 'ch']
 export const designQueryString = (query: DesignQuery) => {
   const params = new URLSearchParams()
   DESIGN_KEYS.forEach(key => { const value = one(query, key); if (value) params.set(key, value.slice(0, 80)) })

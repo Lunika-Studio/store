@@ -1,4 +1,5 @@
 import { Link2, MessageCircle, Share2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Spinner } from '@/components/ui/spinner'
 import { useShareLink } from '@/hooks/useShareLink'
@@ -11,15 +12,24 @@ interface ShareSheetProps { open: boolean; draft: ShareDraft | null; onClose: ()
 const optionClass = 'grid justify-items-center gap-2 text-sm font-medium disabled:opacity-50'
 const circleClass = 'grid size-12 place-items-center rounded-full text-white'
 
-// Sheet bagikan: kartu pratinjau (gambar, judul, tautan) seperti yang diterima teman, lalu WhatsApp, salin tautan, dan menu bagikan perangkat.
+// Tanda *tebal* WhatsApp ditampilkan sebagai huruf tebal di pratinjau pesan.
+const renderMessage = (message: string) => message.split(/\*(.+?)\*/g).map((part, index) => index % 2 === 1 ? <strong key={index}>{part}</strong> : part)
+
+// Sheet bagikan: satu kartu seperti pesan WhatsApp yang diterima teman (gambar, judul, tautan, lalu teks pesan), lalu tombol WhatsApp, salin tautan, dan menu bagikan perangkat.
 const ShareSheet = ({ open, draft, onClose }: ShareSheetProps) => {
   const link = useShareLink(draft)
   const ready = link.status === 'ready'
   const url = link.status === 'ready' ? link.url : ''
+  const shareId = link.status === 'ready' ? link.id : undefined
   const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
   const title = draft?.title ?? ''
+  const [imageFailed, setImageFailed] = useState(false)
+  useEffect(() => setImageFailed(false), [shareId])
+  // Gambar kartu = gambar yang diterima teman (nama, ukuran, harga, logo) begitu tautan jadi; sebelum itu atau bila gagal dimuat, tangkapan 3D.
+  const previewImage = shareId && draft?.design && !imageFailed ? `/api/og/${encodeURIComponent(draft.design.slug)}?s=${encodeURIComponent(shareId)}` : draft?.image
+  const message = whatsappMessage(draft?.productName ?? title, draft?.design?.params.t, url).trimEnd()
 
-  const openWhatsApp = () => window.open(`https://wa.me/?text=${encodeURIComponent(whatsappMessage(draft?.productName ?? title, draft?.design?.params.t, url))}`, '_blank', 'noopener,noreferrer')
+  const openWhatsApp = () => window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer')
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url)
@@ -30,7 +40,7 @@ const ShareSheet = ({ open, draft, onClose }: ShareSheetProps) => {
   }
   const shareNative = async () => {
     try {
-      await navigator.share({ title, text: whatsappMessage(draft?.productName ?? title, draft?.design?.params.t, url), url })
+      await navigator.share({ title, text: message, url })
     } catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError')) toast.error('Tautan belum bisa dibagikan.')
     }
@@ -39,13 +49,14 @@ const ShareSheet = ({ open, draft, onClose }: ShareSheetProps) => {
   return <ProductDrawer open={open} onClose={onClose} title="Bagikan" description="Bagikan tautan produk ini lewat WhatsApp, salin tautan, atau aplikasi lain.">
     <div className="grid gap-5">
       <div className="overflow-hidden rounded-2xl border bg-card">
-        {draft?.image && <img className="h-52 w-full bg-secondary object-contain" src={draft.image} alt="" />}
+        {previewImage && <img className="aspect-[1200/630] w-full bg-secondary object-contain" src={previewImage} alt="" onError={() => setImageFailed(true)} />}
         <div className="grid gap-1 p-3">
           <p className="font-bold">{title}</p>
           {ready
             ? <p className="truncate text-sm text-muted-foreground">{url.replace(/^https?:\/\//, '')}</p>
             : <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status"><Spinner className="size-4" aria-hidden="true" />Membuat tautan…</p>}
         </div>
+        <p className="break-words border-t p-3 text-sm whitespace-pre-line">{renderMessage(message)}</p>
       </div>
       <div className={canNativeShare ? 'grid grid-cols-3 gap-2' : 'grid grid-cols-2 gap-2'}>
         <button type="button" className={optionClass} disabled={!ready} onClick={openWhatsApp}><span className={`${circleClass} bg-[#25d366]`}><MessageCircle aria-hidden="true" className="size-6" /></span>WhatsApp</button>

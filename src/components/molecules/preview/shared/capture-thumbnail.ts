@@ -2,8 +2,7 @@ import * as THREE from "three";
 import type { PreviewCapture } from "@/types/preview";
 
 // 2x dari ukuran tampil di keranjang/email supaya tajam di layar retina; latar krem solid agar tidak hitam di mode gelap atau klien tanpa alpha.
-const WIDTH = 480;
-const HEIGHT = 640;
+const DEFAULT_SIZE = { width: 480, height: 640 };
 const BACKGROUND = "#f6ecde";
 
 export const createThumbnailCapture =
@@ -14,10 +13,12 @@ export const createThumbnailCapture =
     movingGroups: THREE.Object3D[],
     isReady: () => boolean,
   ): PreviewCapture =>
-  () => {
+  ({ width: WIDTH, height: HEIGHT, transparent = false } = DEFAULT_SIZE) => {
     if (!isReady() || renderer.getContext().isContextLost()) return undefined;
     const rotations = movingGroups.map((group) => group.rotation.clone());
     const previousTarget = renderer.getRenderTarget();
+    const previousClear = renderer.getClearColor(new THREE.Color());
+    const previousAlpha = renderer.getClearAlpha();
     let target: THREE.WebGLRenderTarget | undefined;
     try {
       // Foto keranjang selalu tampak depan dan utuh, terlepas dari ayunan, putaran, atau zoom pembeli.
@@ -45,6 +46,8 @@ export const createThumbnailCapture =
       target = new THREE.WebGLRenderTarget(WIDTH, HEIGHT, { samples: 4 });
       target.texture.colorSpace = renderer.outputColorSpace;
       renderer.setRenderTarget(target);
+      // Latar transparan: warna bersihkan diset ke krem (alpha 0) supaya tepi yang halus tidak berpinggiran gelap di atas latar terang.
+      renderer.setClearColor(BACKGROUND, 0);
       renderer.clear();
       renderer.render(scene, snapshotCamera);
       const pixels = new Uint8Array(WIDTH * HEIGHT * 4);
@@ -65,6 +68,7 @@ export const createThumbnailCapture =
         );
       }
       context.putImageData(image, 0, 0);
+      if (transparent) return canvas.toDataURL("image/png");
       const flat = document.createElement("canvas");
       flat.width = WIDTH;
       flat.height = HEIGHT;
@@ -83,6 +87,7 @@ export const createThumbnailCapture =
       );
       scene.updateMatrixWorld(true);
       renderer.setRenderTarget(previousTarget);
+      renderer.setClearColor(previousClear, previousAlpha);
       target?.dispose();
     }
   };

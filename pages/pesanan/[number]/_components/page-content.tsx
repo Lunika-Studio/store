@@ -196,7 +196,7 @@ const PageContent = () => {
                     <img
                       className="max-h-56 w-full rounded-md border object-contain"
                       src={proofPreview}
-                      alt="Pratinjau bukti transfer"
+                      alt="Bukti transfer"
                     />
                   )}
                 </div>

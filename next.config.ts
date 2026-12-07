@@ -24,6 +24,8 @@ const csp = [
 const nextConfig: NextConfig = {
   pageExtensions: ['page.tsx', 'page.ts'],
   poweredByHeader: false,
+  // Gambar og:image dibuat di server dari font dan logo di public; sertakan berkasnya di bundel fungsi.
+  outputFileTracingIncludes: { '/api/og/[slug]': ['./public/fonts/*.woff', './public/brand/lunika-horizontal-header.png'] },
   async headers() {
     return [{ source: '/:path*', headers: [
       { key: 'Content-Security-Policy', value: csp },

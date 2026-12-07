@@ -1,15 +1,24 @@
 import { useCallback, useRef } from "react";
 import type { PreviewCapture } from "@/types/preview";
 
+// Gambar untuk dibagikan: lanskap 4:3 dengan latar transparan (PNG) agar menyatu dengan latar kartu pratinjau tautan.
+const WIDE_SIZE = { width: 800, height: 600, transparent: true };
+
 export const usePreviewSnapshot = () => {
   const captureRef = useRef<PreviewCapture | null>(null);
   const remembered = useRef<string | undefined>(undefined);
+  const rememberedWide = useRef<string | undefined>(undefined);
   const rememberPreview = useCallback(() => {
     remembered.current = captureRef.current?.();
+    rememberedWide.current = captureRef.current?.(WIDE_SIZE);
   }, []);
   const getPreviewImage = useCallback((mode: "custom" | "photos") => {
     if (mode === "photos") return remembered.current;
     return captureRef.current?.();
   }, []);
-  return { captureRef, rememberPreview, getPreviewImage };
+  const getShareImage = useCallback((mode: "custom" | "photos") => {
+    if (mode === "photos") return rememberedWide.current;
+    return captureRef.current?.(WIDE_SIZE);
+  }, []);
+  return { captureRef, rememberPreview, getPreviewImage, getShareImage };
 };

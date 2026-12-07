@@ -6,11 +6,13 @@ import { usePreviewSnapshot } from '@/hooks/usePreviewSnapshot'
 import type { PreviewCaptureRef } from '@/types/preview'
 import type { Filament, Product } from '@/types/product'
 import { addCartItem } from '@/utils/cart'
+import type { ShareDraft } from '@/types/share'
+import { CLICKER_MAX_LENGTH, compactParams, parseClickerDesign } from '@/utils/share-design'
 import { filamentLabel, pickDefaultFilament } from '../shared/filaments'
 import type { ViewerStatus } from './clicker-viewer'
 import { clickerPrice } from './utils/pricing'
 
-export const MAX_LENGTH = 10
+export const MAX_LENGTH = CLICKER_MAX_LENGTH
 export type OptionTab = 'text' | 'color' | 'info'
 export type ViewMode = 'custom' | 'photos'
 
@@ -45,16 +47,19 @@ interface ClickerContextValue {
   deleteChar: () => void
   toggleTab: (tab: OptionTab) => void
   handleCta: () => void
+  getShareDraft: () => ShareDraft
 }
 
 const ClickerContext = createContext<ClickerContextValue | null>(null)
 
-const ClickerProvider = ({ product, filaments, children }: { product: Product; filaments: Filament[]; children: ReactNode }) => {
+const ClickerProvider = ({ product, filaments, design, children }: { product: Product; filaments: Filament[]; design?: Record<string, string>; children: ReactNode }) => {
   const router = useRouter()
-  const [text, setText] = useState('LUNIKA')
-  const [keyId, setKeyColor] = useState(() => pickDefaultFilament(filaments, DEFAULT_KEY, 0))
-  const [housingId, setHousingColor] = useState(() => pickDefaultFilament(filaments, DEFAULT_KEY, 0))
-  const [letterId, setLetterColor] = useState(() => pickDefaultFilament(filaments, DEFAULT_LETTER, 1))
+  // Tautan yang dibagikan membawa desain di query (`?t=…`); selain itu mulai dari desain bawaan.
+  const [shared] = useState(() => parseClickerDesign(design ?? router.query, filaments))
+  const [text, setText] = useState(shared.text ?? 'LUNIKA')
+  const [keyId, setKeyColor] = useState(() => shared.keyId ?? pickDefaultFilament(filaments, DEFAULT_KEY, 0))
+  const [housingId, setHousingColor] = useState(() => shared.housingId ?? pickDefaultFilament(filaments, DEFAULT_KEY, 0))
+  const [letterId, setLetterColor] = useState(() => shared.letterId ?? pickDefaultFilament(filaments, DEFAULT_LETTER, 1))
   const byId = useCallback((id: string) => filaments.find(item => item.id === id) ?? filaments[0], [filaments])
   const keyFilament = byId(keyId)
   const housingFilament = byId(housingId)
@@ -62,7 +67,7 @@ const ClickerProvider = ({ product, filaments, children }: { product: Product; f
   const [status, setStatus] = useState<ViewerStatus>('loading')
   const [activeTab, setActiveTab] = useState<OptionTab | null>(null)
   const [mode, setMode] = useState<ViewMode>('custom')
-  const { captureRef, rememberPreview, getPreviewImage } = usePreviewSnapshot()
+  const { captureRef, rememberPreview, getPreviewImage, getShareImage } = usePreviewSnapshot()
   const price = useMemo(() => clickerPrice(product, text.length), [product, text.length])
 
   // Teks hanya berubah lewat dua fungsi ini (papan ketik di drawer atau papan ketik fisik), jadi selalu A–Z/0–9 dan maksimal MAX_LENGTH.
@@ -101,10 +106,17 @@ const ClickerProvider = ({ product, filaments, children }: { product: Product; f
     else toast.error('Keranjang belum bisa menyimpan pesanan. Periksa pengaturan penyimpanan browser.')
   }, [product, text, price, keyFilament, housingFilament, letterFilament, router, getPreviewImage, mode])
 
+  const getShareDraft = useCallback((): ShareDraft => {
+    const image = getShareImage(mode) ?? product.photos[0]?.src
+    if (!text) return { title: product.name, image }
+    const params = compactParams({ t: text, k: keyFilament.id, h: housingFilament.id, l: letterFilament.id })
+    return { title: `${text} · ${product.name}`, image, design: { slug: product.slug, params } }
+  }, [text, keyFilament, housingFilament, letterFilament, product, mode, getShareImage])
+
   return <ClickerContext.Provider value={{
     captureRef,
     product, filaments, text, keyFilament, housingFilament, letterFilament, keyColor: keyFilament.colorHex, housingColor: housingFilament.colorHex, letterColor: letterFilament.colorHex, status, activeTab, mode, price,
-    closeDrawer, toggleMode, setStatus, setKeyColor, setHousingColor, setLetterColor, typeChar, deleteChar, toggleTab, handleCta,
+    closeDrawer, toggleMode, setStatus, setKeyColor, setHousingColor, setLetterColor, typeChar, deleteChar, toggleTab, handleCta, getShareDraft,
   }}>{children}</ClickerContext.Provider>
 }
 

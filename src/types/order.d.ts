@@ -14,6 +14,14 @@ export type OrderCustomization =
       fontKey: "fredoka" | "pacifico" | "lobster" | "anton" | "bangers";
       bodyFilamentId: string;
       fontFilamentId: string;
+    }
+  | {
+      kind: "character";
+      text: string;
+      characterKey: string;
+      characterLabel: string;
+      /** Warna ikut karakter (heksadesimal huruf kecil), bukan filament. */
+      colors: { house: string; keycap: string; letter: string };
     };
 export type OrderStatus =
   | "awaiting_payment"

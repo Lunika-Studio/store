@@ -1,0 +1,10 @@
+[
+  { "key": "kucing", "label": "Kucing", "file": "kucing.glb", "loopOffset": 31.55, "loopX": 0, "holeZ": 3,
+    "colors": { "house": "#1fb5c4", "keycap": "#ffe3c2", "letter": "#f2994a" } },
+  { "key": "beruang", "label": "Beruang", "file": "beruang.glb", "loopOffset": 33.35, "loopX": 0, "holeZ": 3,
+    "colors": { "house": "#ff6fa5", "keycap": "#e6c7a0", "letter": "#9c6b45" } },
+  { "key": "kodok", "label": "Kodok", "file": "kodok.glb", "loopOffset": 29.55, "loopX": 0, "holeZ": 3,
+    "colors": { "house": "#f4d35e", "keycap": "#f6e6a6", "letter": "#6bbf59" } },
+  { "key": "kelinci", "label": "Kelinci", "file": "kelinci.glb", "loopOffset": 32.35, "loopX": 0, "holeZ": 3,
+    "colors": { "house": "#7a4bd1", "keycap": "#f1e6d2", "letter": "#f6b6c8" } }
+]

@@ -1,6 +1,6 @@
-// Daftar karakter dibaca dari public/models/characters/characters.json saat halaman dibuka. Berkas itu dan model .glb di
-// sebelahnya tidak ikut Git (lihat .gitignore): isinya hanya ada bila pemilik toko menaruhnya di sana, dan hanya karakter
-// berlisensi yang boleh ditaruh. Tanpa berkas itu tidak ada pilihan karakter dan preview tampil sebagai clicker biasa.
+// Daftar karakter dibaca dari public/models/characters/characters.json saat halaman dibuka; tiap karakter satu model .glb di sebelahnya.
+// Karakter yang dimasukkan ke sini harus milik sendiri atau berlisensi untuk dipakai dan dijual.
+// Tanpa berkas daftar itu tidak ada pilihan karakter dan preview tampil sebagai clicker biasa.
 export const CHARACTERS_PATH = '/models/characters'
 
 /** Warna karakter (heksadesimal): pelanggan tidak memilih warna, semuanya mengikuti karakter. Blok belakang karakter ikut warna rumah. */

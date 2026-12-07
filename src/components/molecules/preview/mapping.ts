@@ -10,5 +10,6 @@ export interface PreviewMapping {
 // Slug diganti (rename di dashboard)? Ubah `slug` di baris yang sesuai; `preview` tetap.
 export const PREVIEW_MAPPINGS: PreviewMapping[] = [
   { slug: 'clicker-keychain', preview: 'clicker-keychain' },
+  { slug: 'character-keychain', preview: 'character-keychain' },
   { slug: 'name-keychain', preview: 'name-keychain' },
 ]

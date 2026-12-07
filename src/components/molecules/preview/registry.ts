@@ -9,6 +9,7 @@ import PreviewLoading from './shared/preview-loading'
 // daftarkan di sini, lalu tambahkan baris di `mapping.ts`. `ssr: false` karena preview memakai WebGL.
 const previews: Record<string, ComponentType<CustomizerProps>> = {
   'clicker-keychain': dynamic(() => import('./clicker-keychain'), { ssr: false, loading: PreviewLoading }),
+  'character-keychain': dynamic(() => import('./character-keychain'), { ssr: false, loading: PreviewLoading }),
   'name-keychain': dynamic(() => import('./name-keychain'), { ssr: false, loading: PreviewLoading }),
 }
 

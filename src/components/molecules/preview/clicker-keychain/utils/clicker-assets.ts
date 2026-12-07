@@ -49,8 +49,30 @@ export const loadKeycapSet = async (): Promise<KeycapSet> => {
   return { base, letters: meshes, dispose: () => { base.dispose(); for (const geometry of meshes.values()) geometry.dispose() } }
 }
 
-export const loadHousingGeometry = async (cells: number) => {
-  const [geometry] = [...(await loadGeometries(`housing-${cells}.glb`)).values()]
+/** `bare`: rumah tanpa telinga gantungan (housing-nolug-N.glb), dipakai saat karakter menggantikan telinga. */
+export const loadHousingGeometry = async (cells: number, bare = false) => {
+  const [geometry] = [...(await loadGeometries(`housing-${bare ? 'nolug-' : ''}${cells}.glb`)).values()]
   if (!geometry) throw new Error('housing missing')
   return geometry
+}
+
+export interface CharacterModel {
+  group: THREE.Group
+  dispose: () => void
+}
+
+/** Model karakter (beberapa lapis berwarna, bahan dari berkas) dalam kerangka yang sama dengan rumah: ujung badan di z = 0, menjulur ke -z. */
+export const loadCharacterModel = async (path: string): Promise<CharacterModel> => {
+  const gltf = await loader.loadAsync(path)
+  const group = new THREE.Group()
+  group.add(gltf.scene)
+  group.rotation.y = -Math.PI / 2
+  return {
+    group,
+    dispose: () => gltf.scene.traverse(node => {
+      if (!(node instanceof THREE.Mesh)) return
+      node.geometry.dispose()
+      for (const material of Array.isArray(node.material) ? node.material : [node.material]) material.dispose()
+    }),
+  }
 }

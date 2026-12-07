@@ -6,7 +6,8 @@ import type { PreviewCaptureRef } from '@/types/preview'
 import { createThumbnailCapture } from '../shared/capture-thumbnail'
 import { CELL, PITCH } from './utils/dimensions'
 import { createHardwareKit, RING_DROP, RING_RADIUS } from '../shared/keychain-hardware'
-import { KEYCAP_LETTER_HEIGHT, KEYCAP_SURFACE_Y, MAX_HOUSING_CELLS, loadHousingGeometry, loadKeycapSet, type KeycapSet } from './utils/clicker-assets'
+import { KEYCAP_LETTER_HEIGHT, KEYCAP_SURFACE_Y, MAX_HOUSING_CELLS, loadCharacterModel, loadHousingGeometry, loadKeycapSet, type CharacterModel, type KeycapSet } from './utils/clicker-assets'
+import { CHARACTERS_PATH, type CharacterOption } from './utils/characters'
 import { createLetterGeometry } from './utils/letter-geometry'
 
 export type ViewerStatus = 'loading' | 'ready' | 'error'
@@ -17,6 +18,8 @@ interface ClickerViewerProps {
   keyColor: string
   housingColor: string
   letterColor: string
+  /** Karakter di ujung rumah (menggantikan telinga gantungan); null = clicker biasa dengan telinga. */
+  character?: CharacterOption | null
   onStatus: (status: ViewerStatus) => void
 }
 
@@ -42,12 +45,14 @@ const RING_EXTENT = RING_RADIUS * 2 + 5.5
 
 interface Key { group: THREE.Group; offset: number; pressed: boolean }
 
-const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus, captureRef }: ClickerViewerProps) => {
+const ClickerViewer = ({ text, keyColor, housingColor, letterColor, character = null, onStatus, captureRef }: ClickerViewerProps) => {
   const containerRef = useRef<HTMLDivElement>(null)
   const textRef = useRef(text)
   const colorsRef = useRef({ keyColor, housingColor, letterColor })
   const applyTextRef = useRef<((value: string) => void) | null>(null)
   const applyColorsRef = useRef<(() => void) | null>(null)
+  const applyCharacterRef = useRef<(() => void) | null>(null)
+  const characterRef = useRef(character)
   const statusRef = useRef(onStatus)
 
   useEffect(() => { statusRef.current = onStatus }, [onStatus])
@@ -56,6 +61,11 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus, ca
     textRef.current = text
     applyTextRef.current?.(text)
   }, [text])
+
+  useEffect(() => {
+    characterRef.current = character
+    applyCharacterRef.current?.()
+  }, [character])
 
   useEffect(() => {
     colorsRef.current = { keyColor, housingColor, letterColor }
@@ -97,8 +107,11 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus, ca
     const hardwareMaterial = new THREE.MeshStandardMaterial({ color: colorsRef.current.housingColor, metalness: 0.2, roughness: 0.32 })
     const hardwareKit = createHardwareKit(hardwareMaterial)
     const letterCache = new Map<string, THREE.BufferGeometry>()
-    const housings = new Map<number, THREE.BufferGeometry>()
-    const housingLoads = new Map<number, Promise<void>>()
+    const housings = new Map<string, THREE.BufferGeometry>()
+    const housingLoads = new Map<string, Promise<void>>()
+    const characters = new Map<string, CharacterModel>()
+    const characterLoads = new Map<string, Promise<void>>()
+    let lastCharacter: string | null = null
     let keycaps: KeycapSet | null = null
 
     // Pohon objek: tilt (ayunan, sumbu dunia) -> orient (berdiri menghadap kamera) -> spin (putar di sumbu panjang) -> model.
@@ -164,26 +177,41 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus, ca
 
     // Telinga di rumah -> kait lobster (masuk ke lubang telinga) -> rantai -> ring lobster besar (lihat shared/keychain-hardware.ts).
     // Mengembalikan posisi pivot (mata ring besar) pada sumbu panjang.
-    const buildHardware = (endX: number) => {
-      const lugX = endX - LUG_HOLE_OFFSET
-      const parts = hardwareKit.build(lugX, HARDWARE_Y)
+    const buildHardware = (endX: number, holeOffset: number, holeY: number, holeX: number) => {
+      const lugX = endX - holeOffset
+      const parts = hardwareKit.build(lugX, holeY)
       parts.swinging.rotation.y = -Math.PI / 2
       parts.fixed.rotation.y = -Math.PI / 2
+      parts.swinging.position.x = holeX
+      parts.fixed.position.x = holeX
       model.add(parts.swinging)
       ringModel.add(parts.fixed)
       return parts.pivotX
     }
 
     // Model rumah N sel dimuat sekali dan disimpan; sebelum siap, model lama tetap tampil.
-    const ensureHousing = (cells: number) => {
-      const pending = housingLoads.get(cells)
+    const ensureHousing = (cells: number, bare: boolean) => {
+      const key = `${bare ? 'bare' : 'lug'}-${cells}`
+      const pending = housingLoads.get(key)
       if (pending) return pending
-      const load = loadHousingGeometry(cells).then(geometry => {
+      const load = loadHousingGeometry(cells, bare).then(geometry => {
         if (disposed) geometry.dispose()
-        else housings.set(cells, geometry)
+        else housings.set(key, geometry)
       })
-      housingLoads.set(cells, load)
-      load.catch(() => housingLoads.delete(cells))
+      housingLoads.set(key, load)
+      load.catch(() => housingLoads.delete(key))
+      return load
+    }
+
+    const ensureCharacter = (option: CharacterOption) => {
+      const pending = characterLoads.get(option.key)
+      if (pending) return pending
+      const load = loadCharacterModel(`${CHARACTERS_PATH}/${option.file}`).then(model => {
+        if (disposed) model.dispose()
+        else characters.set(option.key, model)
+      })
+      characterLoads.set(option.key, load)
+      load.catch(() => characterLoads.delete(option.key))
       return load
     }
 
@@ -198,14 +226,30 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus, ca
         renderedText = value
         return
       }
-      const housing = housings.get(chars.length)
-      if (!housing) {
-        void ensureHousing(chars.length).then(() => { if (!disposed && textRef.current === value) build(value) }, () => statusRef.current('error'))
+      const option = characterRef.current
+      const housing = housings.get(`${option ? 'bare' : 'lug'}-${chars.length}`)
+      const characterModel = option ? characters.get(option.key) : null
+      if (!housing || (option && !characterModel)) {
+        const needs = [housing ? Promise.resolve() : ensureHousing(chars.length, Boolean(option)), option && !characterModel ? ensureCharacter(option) : Promise.resolve()]
+        void Promise.all(needs).then(() => { if (!disposed && textRef.current === value && characterRef.current === option) build(value) }, () => {
+          // Karakter gagal dimuat: kembali ke clicker biasa supaya preview tetap bisa dipakai.
+          if (option && !disposed) {
+            characterRef.current = null
+            build(value)
+          } else statusRef.current('error')
+        })
         return
       }
       clearModel()
       const width = CELL + (chars.length - 1) * PITCH
       addMesh(model, housing, housingMaterial, 0, 0, 0)
+      if (characterModel) {
+        const instance = characterModel.group.clone(true)
+        // Blok belakang karakter memakai bahan rumah supaya warnanya menyatu dengan rumah.
+        instance.traverse(node => { if (node instanceof THREE.Mesh && node.name === 'blok') node.material = housingMaterial })
+        instance.position.z = -width / 2
+        model.add(instance)
+      }
 
       chars.forEach((char, index) => {
         const z = (index - (chars.length - 1) / 2) * PITCH
@@ -219,21 +263,22 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus, ca
         model.add(group)
         keys.push({ group, offset: 0, pressed: false })
       })
-      const pivotZ = buildHardware(-width / 2)
+      const pivotZ = option ? buildHardware(-width / 2, option.loopOffset, option.holeZ, option.loopX) : buildHardware(-width / 2, LUG_HOLE_OFFSET, HARDWARE_Y, 0)
       // Titik pivot (ujung bawah ring) menjadi asal koordinat dunia.
-      model.position.set(0, -(HARDWARE_Y - RING_DROP), -pivotZ)
+      model.position.set(0, -((option?.holeZ ?? HARDWARE_Y) - RING_DROP), -pivotZ)
       ringModel.position.copy(model.position)
       extents = { top: RING_EXTENT, bottom: width / 2 - pivotZ }
 
       // Sedikit goyangan saat model baru terpasang, supaya terasa menggantung.
       swing.vz += 0.6
-      if (chars.length !== lastCount) {
+      if (chars.length !== lastCount || lastCharacter !== (option?.key ?? null)) {
         lastCount = chars.length
+        lastCharacter = option?.key ?? null
         frame()
       }
       renderedText = value
       // Muat rumah tetangga lebih awal supaya mengetik atau menghapus satu huruf tidak menunggu.
-      for (const next of [chars.length - 1, chars.length + 1]) if (next >= 1 && next <= MAX_HOUSING_CELLS && !housings.has(next)) void ensureHousing(next).catch(() => undefined)
+      for (const next of [chars.length - 1, chars.length + 1]) if (next >= 1 && next <= MAX_HOUSING_CELLS && !housings.has(`${option ? 'bare' : 'lug'}-${next}`)) void ensureHousing(next, Boolean(option)).catch(() => undefined)
     }
 
     const resize = () => {
@@ -370,6 +415,7 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus, ca
     })
 
     applyTextRef.current = value => build(value)
+    applyCharacterRef.current = () => { if (keycaps) build(textRef.current) }
     applyColorsRef.current = () => {
       keyMaterial.color.set(colorsRef.current.keyColor)
       housingMaterial.color.set(colorsRef.current.housingColor)
@@ -390,7 +436,12 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus, ca
         font = parsed
         keycaps = loadedKeycaps
         const first = Math.min(Math.max([...textRef.current].length, 1), MAX_HOUSING_CELLS)
-        await ensureHousing(first)
+        const option = characterRef.current
+        await Promise.all([ensureHousing(first, Boolean(option)), option ? ensureCharacter(option) : Promise.resolve()]).catch(() => {
+          if (!option) throw new Error('housing')
+          characterRef.current = null
+        })
+        if (characterRef.current === null) await ensureHousing(first, false)
         if (disposed) return
         build(textRef.current)
         statusRef.current('ready')
@@ -406,6 +457,7 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus, ca
       captureRef.current = null
       applyTextRef.current = null
       applyColorsRef.current = null
+      applyCharacterRef.current = null
       renderer.setAnimationLoop(null)
       observer.disconnect()
       renderer.domElement.removeEventListener('pointerdown', onPointerDown)
@@ -416,6 +468,7 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus, ca
       clickSound.src = ''
       clearModel()
       for (const geometry of [...letterCache.values(), ...housings.values()]) geometry.dispose()
+      for (const model of characters.values()) model.dispose()
       keycaps?.dispose()
       for (const material of [housingMaterial, keyMaterial, letterMaterial, hardwareMaterial]) material.dispose()
       hardwareKit.dispose()

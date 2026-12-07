@@ -5,11 +5,11 @@ import ProductDrawer from '@/components/molecules/product/product-drawer'
 import { formatCurrency } from '@/utils/number'
 import { productAvailability } from '@/utils/product'
 import SwatchGroup from '../shared/swatch-group'
-import { CHAR_PATTERN, MAX_LENGTH, useClickerContext } from './context'
+import { CHAR_PATTERN, useClickerContext } from './context'
 import TextKeyboard from './text-keyboard'
 
 const TextOption = () => {
-  const { text, typeChar, deleteChar, closeDrawer } = useClickerContext()
+  const { text, typeChar, deleteChar, closeDrawer, maxLength } = useClickerContext()
   return <div>
     <Label className="sr-only" htmlFor="clicker-text">Nama</Label>
     <Input className="h-12 bg-card text-base uppercase shadow-md" id="clicker-text" value={text} readOnly inputMode="none" autoComplete="off" spellCheck={false} placeholder="Ketik namamu" aria-describedby="clicker-text-count" onKeyDown={event => {
@@ -18,8 +18,15 @@ const TextOption = () => {
       else if (event.key === 'Backspace') deleteChar()
       else if (!event.metaKey && !event.ctrlKey && !event.altKey && CHAR_PATTERN.test(event.key)) typeChar(event.key)
     }} />
-    <p id="clicker-text-count" className="mt-2 text-right text-sm text-muted-foreground" aria-live="polite">{text.length}/{MAX_LENGTH} karakter</p>
+    <p id="clicker-text-count" className="mt-2 text-right text-sm text-muted-foreground" aria-live="polite">{text.length}/{maxLength} karakter</p>
     <TextKeyboard />
+  </div>
+}
+
+const CharacterOptions = () => {
+  const { characters, character, setCharacter } = useClickerContext()
+  return <div className="grid grid-cols-2 gap-3">
+    {characters.map(item => <Button key={item.key} className="h-12" variant={item.key === character?.key ? 'default' : 'outline'} aria-pressed={item.key === character?.key} onClick={() => setCharacter(item.key)}>{item.label}</Button>)}
   </div>
 }
 
@@ -42,13 +49,14 @@ const InfoOption = () => {
   </div>
 }
 
-const DESCRIPTIONS = { text: 'Ketik nama yang mau dicetak.', color: 'Pilih warna keycap, rumah, dan huruf.', info: 'Keterangan produk dan harga.' } as const
+const DESCRIPTIONS = { text: 'Ketik nama yang mau dicetak.', color: 'Pilih warna keycap, rumah, dan huruf.', info: 'Keterangan produk dan harga.', character: 'Pilih karakter; warna mengikuti karakternya.' } as const
 
 const OptionDrawer = () => {
   const { product, activeTab, closeDrawer } = useClickerContext()
-  const titles = { text: 'Teks', color: 'Warna', info: product.name } as const
+  const titles = { text: 'Teks', color: 'Warna', info: product.name, character: 'Karakter' } as const
   const tab = activeTab ?? 'info'
   return <ProductDrawer open={activeTab !== null} onClose={closeDrawer} title={titles[tab]} description={DESCRIPTIONS[tab]} action={tab === 'info' ? 'none' : 'save'}>
+    {activeTab === 'character' && <CharacterOptions />}
     {activeTab === 'text' && <TextOption />}
     {activeTab === 'color' && <ColorOption />}
     {activeTab === 'info' && <InfoOption />}

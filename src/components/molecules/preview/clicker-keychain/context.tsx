@@ -131,12 +131,7 @@ const ClickerProvider = ({ product, filaments, design, variant = 'clicker', chil
         customization: { kind: 'character', text, characterKey: character.key, characterLabel: character.label, colors },
         summary: `Teks: ${text}`,
         unitPrice: price,
-        options: [
-          { label: 'Karakter', value: character.label },
-          { label: 'Warna rumah', value: colors.house, color: colors.house },
-          { label: 'Warna keycap', value: colors.keycap, color: colors.keycap },
-          { label: 'Warna huruf', value: colors.letter, color: colors.letter },
-        ],
+        options: [{ label: 'Karakter', value: character.label }],
       })
       if (addedCharacter) toast.success('Ditambahkan ke keranjang.', { action: { label: 'Lihat keranjang', onClick: () => void router.push(ROUTES.CART) } })
       else toast.error('Keranjang belum bisa menyimpan pesanan. Periksa pengaturan penyimpanan browser.')

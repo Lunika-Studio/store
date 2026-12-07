@@ -118,7 +118,28 @@ const ClickerProvider = ({ product, filaments, design, variant = 'clicker', chil
       return
     }
     if (variant === 'character') {
-      toast.info('Pemesanan Character Keychain belum dibuka. Tampilan 3D ini masih uji coba.')
+      if (!character) {
+        toast.error('Karakter belum tersedia untuk saat ini. Coba lagi nanti.')
+        return
+      }
+      const colors = { house: character.colors.house, keycap: character.colors.keycap, letter: character.colors.letter }
+      const addedCharacter = addCartItem({
+        productSlug: product.slug,
+        name: product.name,
+        image: product.photos[0]?.src,
+        previewImage: getPreviewImage(mode),
+        customization: { kind: 'character', text, characterKey: character.key, characterLabel: character.label, colors },
+        summary: `Teks: ${text}`,
+        unitPrice: price,
+        options: [
+          { label: 'Karakter', value: character.label },
+          { label: 'Warna rumah', value: colors.house, color: colors.house },
+          { label: 'Warna keycap', value: colors.keycap, color: colors.keycap },
+          { label: 'Warna huruf', value: colors.letter, color: colors.letter },
+        ],
+      })
+      if (addedCharacter) toast.success('Ditambahkan ke keranjang.', { action: { label: 'Lihat keranjang', onClick: () => void router.push(ROUTES.CART) } })
+      else toast.error('Keranjang belum bisa menyimpan pesanan. Periksa pengaturan penyimpanan browser.')
       return
     }
     const added = addCartItem({
@@ -137,7 +158,7 @@ const ClickerProvider = ({ product, filaments, design, variant = 'clicker', chil
     })
     if (added) toast.success('Ditambahkan ke keranjang.', { action: { label: 'Lihat keranjang', onClick: () => void router.push(ROUTES.CART) } })
     else toast.error('Keranjang belum bisa menyimpan pesanan. Periksa pengaturan penyimpanan browser.')
-  }, [product, text, price, keyFilament, housingFilament, letterFilament, router, getPreviewImage, mode, variant])
+  }, [product, text, price, keyFilament, housingFilament, letterFilament, router, getPreviewImage, mode, variant, character])
 
   const getShareDraft = useCallback((): ShareDraft => {
     const image = getShareImage(mode) ?? product.photos[0]?.src

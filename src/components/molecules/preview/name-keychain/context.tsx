@@ -6,12 +6,14 @@ import { usePreviewSnapshot } from '@/hooks/usePreviewSnapshot'
 import type { PreviewCaptureRef } from '@/types/preview'
 import type { Filament, Product } from '@/types/product'
 import { addCartItem } from '@/utils/cart'
+import type { ShareDraft } from '@/types/share'
+import { compactParams, NAME_MAX_LENGTH, parseNameDesign, sizeParam } from '@/utils/share-design'
 import { filamentLabel, pickDefaultFilament } from '../shared/filaments'
 import type { NameSize, ViewerStatus } from './name-viewer'
 import { DEFAULT_FONT_KEY, getNameFont, type NameFont } from './utils/fonts'
 import { nameKeychainPrice } from './utils/pricing'
 
-export const MAX_LENGTH = 12
+export const MAX_LENGTH = NAME_MAX_LENGTH
 export type OptionTab = 'text' | 'font' | 'color' | 'info'
 export type ViewMode = 'custom' | 'photos'
 export { filamentLabel }
@@ -44,21 +46,24 @@ interface NameKeychainContextValue {
   deleteChar: () => void
   toggleTab: (tab: OptionTab) => void
   handleCta: () => void
+  getShareDraft: () => ShareDraft
 }
 
 const NameKeychainContext = createContext<NameKeychainContextValue | null>(null)
 
-const NameKeychainProvider = ({ product, filaments, children }: { product: Product; filaments: Filament[]; children: ReactNode }) => {
+const NameKeychainProvider = ({ product, filaments, design, children }: { product: Product; filaments: Filament[]; design?: Record<string, string>; children: ReactNode }) => {
   const router = useRouter()
-  const [text, setText] = useState('Lunika')
-  const [fontKey, setFontKey] = useState(DEFAULT_FONT_KEY)
-  const [bodyId, setBodyColor] = useState(() => pickDefaultFilament(filaments, DEFAULT_BODY, 0))
-  const [fontColorId, setFontColor] = useState(() => pickDefaultFilament(filaments, DEFAULT_FONT_COLOR, 1))
+  // Tautan yang dibagikan membawa desain di query (`?t=…`); selain itu mulai dari desain bawaan.
+  const [shared] = useState(() => parseNameDesign(design ?? router.query, filaments))
+  const [text, setText] = useState(shared.text ?? 'Lunika')
+  const [fontKey, setFontKey] = useState(shared.fontKey ?? DEFAULT_FONT_KEY)
+  const [bodyId, setBodyColor] = useState(() => shared.bodyId ?? pickDefaultFilament(filaments, DEFAULT_BODY, 0))
+  const [fontColorId, setFontColor] = useState(() => shared.fontColorId ?? pickDefaultFilament(filaments, DEFAULT_FONT_COLOR, 1))
   const [size, setSize] = useState<NameSize | null>(null)
   const [status, setStatus] = useState<ViewerStatus>('loading')
   const [activeTab, setActiveTab] = useState<OptionTab | null>(null)
   const [mode, setMode] = useState<ViewMode>('custom')
-  const { captureRef, rememberPreview, getPreviewImage } = usePreviewSnapshot()
+  const { captureRef, rememberPreview, getPreviewImage, getShareImage } = usePreviewSnapshot()
   const byId = useCallback((id: string) => filaments.find(item => item.id === id) ?? filaments[0], [filaments])
   const bodyFilament = byId(bodyId)
   const fontFilament = byId(fontColorId)
@@ -107,10 +112,18 @@ const NameKeychainProvider = ({ product, filaments, children }: { product: Produ
     else toast.error('Keranjang belum bisa menyimpan pesanan. Periksa pengaturan penyimpanan browser.')
   }, [product, text, price, font, bodyFilament, fontFilament, router, getPreviewImage, mode])
 
+  const getShareDraft = useCallback((): ShareDraft => {
+    const name = text.trim()
+    const image = getShareImage(mode) ?? product.photos[0]?.src
+    if (!name) return { title: product.name, image }
+    const params = compactParams({ t: name, f: font.key, b: bodyFilament.id, c: fontFilament.id, z: sizeParam(size) })
+    return { title: `${name} · ${product.name}`, image, design: { slug: product.slug, params } }
+  }, [text, font, bodyFilament, fontFilament, size, product, mode, getShareImage])
+
   return <NameKeychainContext.Provider value={{
     captureRef,
     product, filaments, text, font, bodyFilament, fontFilament, size, status, activeTab, mode, price,
-    closeDrawer, toggleMode, setStatus, setSize, setFontKey, setBodyColor, setFontColor, typeChar, deleteChar, toggleTab, handleCta,
+    closeDrawer, toggleMode, setStatus, setSize, setFontKey, setBodyColor, setFontColor, typeChar, deleteChar, toggleTab, handleCta, getShareDraft,
   }}>{children}</NameKeychainContext.Provider>
 }
 

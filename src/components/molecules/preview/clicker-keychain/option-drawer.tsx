@@ -38,7 +38,7 @@ const InfoOption = () => {
   return <div className="grid gap-2">
     <p className="text-sm text-muted-foreground">{product.description}</p>
     <p className="text-sm text-muted-foreground">{productAvailability(product)}</p>
-    <p className="text-sm text-muted-foreground">Harga mulai {formatCurrency(product.price)} untuk 1 karakter, lalu +{formatCurrency(extra)} untuk tiap karakter berikutnya. Pratinjau ini perkiraan bentuk, warna, dan ukuran; hasil cetak bisa sedikit berbeda.</p>
+    <p className="text-sm text-muted-foreground">Harga mulai {formatCurrency(product.price)} untuk 1 karakter, lalu +{formatCurrency(extra)} untuk tiap karakter berikutnya. Tampilan 3D ini perkiraan bentuk, warna, dan ukuran; hasil cetak bisa sedikit berbeda.</p>
   </div>
 }
 

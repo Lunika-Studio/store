@@ -456,7 +456,7 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus, ca
     }
   }, [])
 
-  return <div ref={containerRef} className="h-full w-full" role="img" aria-label="Pratinjau 3D clicker yang menggantung: geser untuk memutar, tekan keycap untuk mencoba" />
+  return <div ref={containerRef} className="h-full w-full" role="img" aria-label="Tampilan 3D clicker yang menggantung: geser untuk memutar, tekan keycap untuk mencoba" />
 }
 
 export default ClickerViewer

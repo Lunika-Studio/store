@@ -338,7 +338,7 @@ const NameViewer = ({ text, fontKey, bodyColor, fontColor, onStatus, onSize, cap
     }
   }, [])
 
-  return <div ref={containerRef} className="h-full w-full" role="img" aria-label="Pratinjau 3D name keychain yang menggantung: geser untuk memutar, ketuk untuk menyentil" />
+  return <div ref={containerRef} className="h-full w-full" role="img" aria-label="Tampilan 3D name keychain yang menggantung: geser untuk memutar, ketuk untuk menyentil" />
 }
 
 export default NameViewer

@@ -4,7 +4,7 @@ import PhotoCarousel from '@/components/molecules/product/photo-carousel'
 import ProductFooter from '@/components/molecules/product/product-footer'
 import ProductStage from '@/components/molecules/product/product-stage'
 import { Button } from '@/components/ui/button'
-import { Spinner } from '@/components/ui/spinner'
+import PreviewLoading from '../shared/preview-loading'
 import { useStageVars } from '@/hooks/useStageVars'
 import type { CustomizerProps } from '@/types/product'
 import { formatCurrency } from '@/utils/number'
@@ -17,7 +17,7 @@ const NameViewer = dynamic(() => import('./name-viewer'), { ssr: false })
 const cm = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
 const Content = () => {
-  const { product, text, font, bodyFilament, fontFilament, size, status, mode, activeTab, price, setStatus, setSize, toggleMode, toggleTab, handleCta, captureRef } = useNameKeychainContext()
+  const { product, text, font, bodyFilament, fontFilament, size, status, mode, activeTab, price, setStatus, setSize, toggleMode, toggleTab, handleCta, captureRef, getShareDraft } = useNameKeychainContext()
   const { footerRef, style } = useStageVars()
   const isCustom = mode === 'custom'
   const name = text.trim()
@@ -28,6 +28,7 @@ const Content = () => {
     <ProductStage
       title={product.name}
       subtitle={isCustom && hasText && size ? `± ${cm.format(size.length / 10)} × ${cm.format(size.width / 10)} × ${cm.format(size.height / 10)} cm` : undefined}
+      watermark={isCustom}
       infoActive={activeTab === 'info'}
       onInfo={() => toggleTab('info')}
       actions={<Button className="size-11 rounded-full shadow-md" size="icon" variant="outline" onClick={toggleMode} aria-pressed={!isCustom} aria-label={isCustom ? 'Foto asli' : 'Kustomisasi'} title={isCustom ? 'Foto asli' : 'Kustomisasi'}>
@@ -41,15 +42,17 @@ const Content = () => {
     >
       {isCustom && <NameViewer text={name} fontKey={font.key} bodyColor={bodyFilament.colorHex} fontColor={fontFilament.colorHex} onStatus={setStatus} onSize={setSize} captureRef={captureRef} />}
       {!isCustom && <PhotoCarousel photos={product.photos} />}
-      {isCustom && status === 'loading' && <div className="absolute inset-0 grid place-items-center"><Spinner className="size-8 text-muted-foreground" aria-label="Memuat pratinjau" /></div>}
-      {isCustom && status === 'error' && <p className="absolute inset-0 grid place-items-center p-6 text-center text-destructive" role="alert">Pratinjau 3D belum bisa ditampilkan. Pastikan browser mendukung WebGL.</p>}
-      {isCustom && status === 'ready' && !hasText && <p className="pointer-events-none absolute inset-0 grid place-items-center p-6 text-center text-muted-foreground">Ketik nama untuk melihat pratinjau.</p>}
+      {isCustom && status === 'loading' && <PreviewLoading />}
+      {isCustom && status === 'error' && <p className="absolute inset-0 grid place-items-center p-6 text-center text-destructive" role="alert">Tampilan 3D belum bisa dimuat. Pastikan browser mendukung WebGL.</p>}
+      {isCustom && status === 'ready' && !hasText && <p className="pointer-events-none absolute inset-0 grid place-items-center p-6 text-center text-muted-foreground">Ketik nama untuk melihat tampilan 3D.</p>}
     </ProductStage>
     <ProductFooter
       ref={footerRef}
       caption={hasText ? `${count} karakter` : 'Mulai dari'}
       priceText={formatCurrency(hasText ? price : product.price)}
       ctaLabel={hasText ? 'Tambah ke keranjang' : 'Ketik nama'}
+      iconOnly={hasText}
+      getShare={getShareDraft}
       onCta={handleCta}
     />
     <OptionDrawer />
@@ -58,6 +61,6 @@ const Content = () => {
 
 // Komponen kustomisasi lengkap untuk produk "Name Keychain": pratinjau 3D papan nama yang menggantung (huruf timbul di atas dasar
 // yang mengikuti kontur teks), opsi teks, font, dan warna, harga, serta keranjang. Dipakai oleh registry pratinjau (`../registry.ts`).
-const NameKeychainPreview = ({ product, filaments }: CustomizerProps) => <NameKeychainProvider product={product} filaments={filaments}><Content /></NameKeychainProvider>
+const NameKeychainPreview = ({ product, filaments, design }: CustomizerProps) => <NameKeychainProvider product={product} filaments={filaments} design={design}><Content /></NameKeychainProvider>
 
 export default NameKeychainPreview

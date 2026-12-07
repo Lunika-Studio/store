@@ -4,8 +4,9 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { parse, type Font } from 'opentype.js'
 import type { PreviewCaptureRef } from '@/types/preview'
 import { createThumbnailCapture } from '../shared/capture-thumbnail'
-import { CELL, HEIGHT, LUG_EXTENT, PITCH } from './utils/dimensions'
+import { CELL, PITCH } from './utils/dimensions'
 import { createHardwareKit, RING_DROP, RING_RADIUS } from '../shared/keychain-hardware'
+import { KEYCAP_LETTER_HEIGHT, KEYCAP_SURFACE_Y, MAX_HOUSING_CELLS, loadHousingGeometry, loadKeycapSet, type KeycapSet } from './utils/clicker-assets'
 import { createLetterGeometry } from './utils/letter-geometry'
 
 export type ViewerStatus = 'loading' | 'ready' | 'error'
@@ -19,15 +20,13 @@ interface ClickerViewerProps {
   onStatus: (status: ViewerStatus) => void
 }
 
-// Ukuran dalam mm; CELL, PITCH, HEIGHT dan LUG_EXTENT dibagi dengan info ukuran di halaman.
-const POCKET = 21
-const FLOOR_HEIGHT = 2
-const HOUSING_HEIGHT = 15
-const KEY_SIZE = 20.4
-const KEY_HEIGHT = 11.5
-const KEY_REST_Y = HEIGHT - 1 - KEY_HEIGHT
+// Ukuran dalam mm; CELL dan PITCH dibagi dengan info ukuran di halaman (utils/dimensions.ts).
+// Keycap diam setinggi ini (pusat keycap) di atas alas rumah: alasnya duduk di cekungan rumah dan hurufnya menonjol di atas bibir rumah.
+const KEY_REST_Y = 20.9
 const KEY_TRAVEL = 3
-const LETTER_DEPTH = 1.05
+// Angka tidak ada di model keycap, jadi dibuat dari font di atas alas keycap polos, setebal huruf model.
+const DIGIT_DEPTH = 2
+const DIGIT_MAX_WIDTH = 11
 // Fisika ayunan: pegas sederhana (gravitasi) dengan redaman, sudut dalam radian.
 const STIFFNESS = 18
 const DAMPING = 1.4
@@ -35,64 +34,13 @@ const MAX_SWING = 0.55
 const YAW_PER_PIXEL = 0.012
 const YAW_FRICTION = 2.6
 const DRAG_THRESHOLD = 8
-// Telinga gantungan: tab tebal yang menyatu dengan rumah, berlubang vertikal tempat kait lobster masuk.
-const LUG_RADIUS = 6.2
-const LUG_HOLE = 2.2
+// Telinga gantungan sudah bagian dari model rumah (tebal 5 mm, lubang di 2,5 mm dari ujung badan, tengah lubang di tengah tebal).
 const LUG_HEIGHT = 5
-const LUG_BEVEL = 0.8
-const LUG_OVERLAP = 1.5
-// Tinggi kait, rantai, dan ring di sumbu berdiri (tengah telinga); ring besar sedikit lebih rendah.
+const LUG_HOLE_OFFSET = 2.5
 const HARDWARE_Y = LUG_HEIGHT / 2
 const RING_EXTENT = RING_RADIUS * 2 + 5.5
 
 interface Key { group: THREE.Group; offset: number; pressed: boolean }
-
-const roundedRect = (width: number, depth: number, radius: number) => {
-  const shape = new THREE.Shape()
-  const x = -width / 2
-  const y = -depth / 2
-  shape.moveTo(x + radius, y)
-  shape.lineTo(x + width - radius, y)
-  shape.quadraticCurveTo(x + width, y, x + width, y + radius)
-  shape.lineTo(x + width, y + depth - radius)
-  shape.quadraticCurveTo(x + width, y + depth, x + width - radius, y + depth)
-  shape.lineTo(x + radius, y + depth)
-  shape.quadraticCurveTo(x, y + depth, x, y + depth - radius)
-  shape.lineTo(x, y + radius)
-  shape.quadraticCurveTo(x, y, x + radius, y)
-  return shape
-}
-
-// Balok rounded berbaring: alas di y = 0, tinggi total `height`, tepi atas dan bawah dibevel.
-const roundedBlock = (size: number, height: number, radius: number, bevel: number) => {
-  const geometry = new THREE.ExtrudeGeometry(roundedRect(size - bevel * 2, size - bevel * 2, Math.max(radius - bevel, 0.5)), {
-    depth: Math.max(height - bevel * 2, 0.05), bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4, curveSegments: 12,
-  })
-  geometry.rotateX(-Math.PI / 2)
-  geometry.translate(0, bevel, 0)
-  return geometry
-}
-
-// Telinga: stadium (pangkal melebur ke dinding rumah, ujung membulat) dengan lubang bulat, tepi dibevel supaya tidak tajam.
-// Dibangun di bidang XZ, tinggi di sumbu y dari 0 sampai LUG_HEIGHT; pusat lubang di titik asal, pangkal di sisi +x (arah rumah).
-const createLugGeometry = () => {
-  const radius = LUG_RADIUS - LUG_BEVEL
-  const base = LUG_EXTENT - LUG_RADIUS + LUG_OVERLAP
-  const shape = new THREE.Shape()
-  shape.moveTo(base, -radius)
-  shape.lineTo(0, -radius)
-  shape.absarc(0, 0, radius, -Math.PI / 2, (-3 * Math.PI) / 2, true)
-  shape.lineTo(base, radius)
-  shape.closePath()
-  // Bevel menyempitkan lubang sebesar LUG_BEVEL, jadi lubang digambar lebih lebar.
-  shape.holes.push(new THREE.Path().absarc(0, 0, LUG_HOLE + LUG_BEVEL, 0, Math.PI * 2, false))
-  const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth: LUG_HEIGHT - LUG_BEVEL * 2, bevelEnabled: true, bevelThickness: LUG_BEVEL, bevelSize: LUG_BEVEL, bevelSegments: 4, curveSegments: 32,
-  })
-  geometry.translate(0, 0, LUG_BEVEL)
-  geometry.rotateX(-Math.PI / 2)
-  return geometry
-}
 
 const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus, captureRef }: ClickerViewerProps) => {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -147,18 +95,11 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus, ca
     const letterMaterial = new THREE.MeshStandardMaterial({ color: colorsRef.current.letterColor, roughness: 0.34 })
     // Gantungan berlapis cat (enamel) dengan warna yang sama seperti rumah, jadi sedikit mengilap tapi tidak seperti logam polos.
     const hardwareMaterial = new THREE.MeshStandardMaterial({ color: colorsRef.current.housingColor, metalness: 0.2, roughness: 0.32 })
-    // Satu sel rumah = lantai + dinding berlubang; sel digandakan per tombol dan saling menempel.
-    const ringShape = roundedRect(CELL, CELL, 6.5)
-    ringShape.holes.push(new THREE.Path(roundedRect(POCKET, POCKET, 4.8).getPoints(10)))
-    const floorGeometry = new THREE.ExtrudeGeometry(roundedRect(CELL, CELL, 6.5), { depth: FLOOR_HEIGHT, bevelEnabled: false, curveSegments: 12 })
-    floorGeometry.rotateX(-Math.PI / 2)
-    const wallGeometry = new THREE.ExtrudeGeometry(ringShape, { depth: HOUSING_HEIGHT - FLOOR_HEIGHT, bevelEnabled: false, curveSegments: 12 })
-    wallGeometry.rotateX(-Math.PI / 2)
-    wallGeometry.translate(0, FLOOR_HEIGHT, 0)
-    const keyGeometry = roundedBlock(KEY_SIZE, KEY_HEIGHT, 6, 2.4)
-    const lugGeometry = createLugGeometry()
     const hardwareKit = createHardwareKit(hardwareMaterial)
     const letterCache = new Map<string, THREE.BufferGeometry>()
+    const housings = new Map<number, THREE.BufferGeometry>()
+    const housingLoads = new Map<number, Promise<void>>()
+    let keycaps: KeycapSet | null = null
 
     // Pohon objek: tilt (ayunan, sumbu dunia) -> orient (berdiri menghadap kamera) -> spin (putar di sumbu panjang) -> model.
     // Cincin besar di ujung atas adalah titik gantung: ia tidak ikut berayun (hanya berputar di tempat bersama badan), benda lain berayun dari titik itu.
@@ -206,10 +147,10 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus, ca
       keys = []
     }
 
-    const letterGeometry = (char: string) => {
+    const digitGeometry = (char: string) => {
       const cached = letterCache.get(char)
       if (cached) return cached
-      const created = createLetterGeometry(font!, char, { height: 11.5, maxWidth: 14, depth: LETTER_DEPTH, bevel: 0.35 })
+      const created = createLetterGeometry(font!, char, { height: KEYCAP_LETTER_HEIGHT, maxWidth: DIGIT_MAX_WIDTH, depth: DIGIT_DEPTH, bevel: 0.3 })
       letterCache.set(char, created)
       return created
     }
@@ -224,36 +165,56 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus, ca
     // Telinga di rumah -> kait lobster (masuk ke lubang telinga) -> rantai -> ring lobster besar (lihat shared/keychain-hardware.ts).
     // Mengembalikan posisi pivot (mata ring besar) pada sumbu panjang.
     const buildHardware = (endX: number) => {
-      const lugX = endX - (LUG_EXTENT - LUG_RADIUS)
+      const lugX = endX - LUG_HOLE_OFFSET
       const parts = hardwareKit.build(lugX, HARDWARE_Y)
       parts.swinging.rotation.y = -Math.PI / 2
       parts.fixed.rotation.y = -Math.PI / 2
       model.add(parts.swinging)
       ringModel.add(parts.fixed)
-      addMesh(parts.swinging, lugGeometry, housingMaterial, lugX, 0, 0)
       return parts.pivotX
     }
 
+    // Model rumah N sel dimuat sekali dan disimpan; sebelum siap, model lama tetap tampil.
+    const ensureHousing = (cells: number) => {
+      const pending = housingLoads.get(cells)
+      if (pending) return pending
+      const load = loadHousingGeometry(cells).then(geometry => {
+        if (disposed) geometry.dispose()
+        else housings.set(cells, geometry)
+      })
+      housingLoads.set(cells, load)
+      load.catch(() => housingLoads.delete(cells))
+      return load
+    }
+
     const build = (value: string) => {
-      if (!font) return
-      clearModel()
+      const kit = keycaps
+      if (!font || !kit) return
       const chars = [...value]
       if (chars.length === 0) {
+        clearModel()
         lastCount = 0
         extents = { top: 0, bottom: 0 }
+        renderedText = value
         return
       }
+      const housing = housings.get(chars.length)
+      if (!housing) {
+        void ensureHousing(chars.length).then(() => { if (!disposed && textRef.current === value) build(value) }, () => statusRef.current('error'))
+        return
+      }
+      clearModel()
       const width = CELL + (chars.length - 1) * PITCH
+      addMesh(model, housing, housingMaterial, 0, 0, 0)
 
       chars.forEach((char, index) => {
         const z = (index - (chars.length - 1) / 2) * PITCH
-        addMesh(model, floorGeometry, housingMaterial, 0, 0, z)
-        addMesh(model, wallGeometry, housingMaterial, 0, 0, z)
-
         const group = new THREE.Group()
         group.position.set(0, 0, z)
-        addMesh(group, keyGeometry, keyMaterial, 0, KEY_REST_Y, 0)
-        addMesh(group, letterGeometry(char), letterMaterial, 0, KEY_REST_Y + KEY_HEIGHT - 0.05, 0)
+        addMesh(group, kit.base, keyMaterial, 0, KEY_REST_Y, 0)
+        const letter = kit.letters.get(char)
+        if (letter) addMesh(group, letter, letterMaterial, 0, KEY_REST_Y, 0)
+        else addMesh(group, digitGeometry(char), letterMaterial, 0, KEY_REST_Y + KEYCAP_SURFACE_Y, 0)
         group.userData.key = index
         model.add(group)
         keys.push({ group, offset: 0, pressed: false })
@@ -271,6 +232,8 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus, ca
         frame()
       }
       renderedText = value
+      // Muat rumah tetangga lebih awal supaya mengetik atau menghapus satu huruf tidak menunggu.
+      for (const next of [chars.length - 1, chars.length + 1]) if (next >= 1 && next <= MAX_HOUSING_CELLS && !housings.has(next)) void ensureHousing(next).catch(() => undefined)
     }
 
     const resize = () => {
@@ -414,14 +377,21 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus, ca
       letterMaterial.color.set(colorsRef.current.letterColor)
     }
 
-    const loadFont = async () => {
+    const loadAssets = async () => {
       statusRef.current('loading')
       try {
         const response = await fetch('/fonts/fredoka-700.woff')
         if (!response.ok) throw new Error('font')
-        const parsed = parse(await response.arrayBuffer())
-        if (disposed) return
+        const [parsed, loadedKeycaps] = await Promise.all([response.arrayBuffer().then(parse), loadKeycapSet()])
+        if (disposed) {
+          loadedKeycaps.dispose()
+          return
+        }
         font = parsed
+        keycaps = loadedKeycaps
+        const first = Math.min(Math.max([...textRef.current].length, 1), MAX_HOUSING_CELLS)
+        await ensureHousing(first)
+        if (disposed) return
         build(textRef.current)
         statusRef.current('ready')
       } catch {
@@ -429,7 +399,7 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus, ca
       }
     }
     captureRef.current = createThumbnailCapture(renderer, scene, camera, [tilt, spin, ringSpin], () => !disposed && keys.length > 0 && renderedText === textRef.current)
-    void loadFont()
+    void loadAssets()
 
     return () => {
       disposed = true
@@ -445,9 +415,9 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, onStatus, ca
       renderer.domElement.removeEventListener('wheel', onWheel)
       clickSound.src = ''
       clearModel()
-      for (const geometry of letterCache.values()) geometry.dispose()
+      for (const geometry of [...letterCache.values(), ...housings.values()]) geometry.dispose()
+      keycaps?.dispose()
       for (const material of [housingMaterial, keyMaterial, letterMaterial, hardwareMaterial]) material.dispose()
-      for (const geometry of [floorGeometry, wallGeometry, keyGeometry, lugGeometry]) geometry.dispose()
       hardwareKit.dispose()
       environment.dispose()
       pmrem.dispose()

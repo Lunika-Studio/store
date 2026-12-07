@@ -30,8 +30,8 @@ const CartRow = ({ item, checked, onToggle }: CartRowProps) => {
         <Checkbox className="size-5" checked={checked} onCheckedChange={() => onToggle(item.id)} aria-label={`Pilih ${item.name} untuk checkout`} />
       </label>
       {image
-        ? <img className={item.previewImage ? 'size-20 shrink-0 rounded-lg border bg-secondary object-cover' : 'size-16 shrink-0 rounded-md border bg-secondary object-cover'} src={image} alt={item.previewImage ? `Tampilan 3D ${item.name}, ${item.summary}` : ''} width={item.previewImage ? 80 : 64} height={item.previewImage ? 80 : 64} loading="lazy" />
-        : <span className="grid size-16 shrink-0 place-items-center rounded-md border bg-secondary text-muted-foreground" aria-hidden="true"><ImageOff className="size-5" /></span>}
+        ? <img className="size-20 shrink-0 rounded-lg border bg-secondary object-cover" src={image} alt={item.previewImage ? `Tampilan 3D ${item.name}, ${item.summary}` : ''} width={80} height={80} loading="lazy" />
+        : <span className="grid size-20 shrink-0 place-items-center rounded-lg border bg-secondary text-muted-foreground" aria-hidden="true"><ImageOff className="size-5" /></span>}
       <div className="min-w-0 flex-1">
         <p className="font-bold wrap-anywhere">{item.name}</p>
         {item.summary && <p className="text-sm text-muted-foreground wrap-anywhere">{item.summary}</p>}

@@ -1,7 +1,7 @@
 import TurnstileWidget from './turnstile'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, ImageOff } from 'lucide-react'
 import { useCallback } from 'react'
 import { Button } from '@/components/ui/button'
 import { ROUTES } from '@/constants/url'
@@ -25,7 +25,9 @@ const OrderSection = () => {
     <h2 className="mb-3 flex items-baseline justify-between text-sm font-bold tracking-wide text-muted-foreground uppercase" id="pesanan-judul">Pesananmu<span className="font-normal normal-case">{count} barang</span></h2>
     <ul className="grid gap-2">
       {items.map(item => <li key={item.id} className="flex items-start gap-3 rounded-md border bg-card p-3">
-        {(item.previewImage || item.image) && <img className={`size-12 shrink-0 rounded-lg border bg-secondary object-cover`} src={item.previewImage || item.image} alt="" width={48} height={48} loading="lazy" />}
+        {item.previewImage || item.image
+          ? <img className="size-12 shrink-0 rounded-lg border bg-secondary object-cover" src={item.previewImage || item.image} alt="" width={48} height={48} loading="lazy" />
+          : <span className="grid size-12 shrink-0 place-items-center rounded-lg border bg-secondary text-muted-foreground" aria-hidden="true"><ImageOff className="size-4" /></span>}
         <div className="min-w-0 flex-1">
           <p className="font-bold wrap-anywhere">{item.name}</p>
           {item.summary && <p className="text-sm text-muted-foreground wrap-anywhere">{item.summary}</p>}

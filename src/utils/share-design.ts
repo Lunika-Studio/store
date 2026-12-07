@@ -5,7 +5,7 @@ import type { Filament } from '@/types/product'
 export type DesignQuery = Partial<Record<string, string | string[]>>
 
 export const NAME_MAX_LENGTH = 12
-export const CLICKER_MAX_LENGTH = 10
+export const CLICKER_MAX_LENGTH = 8
 
 const one = (query: DesignQuery, key: string) => {
   const value = query[key]

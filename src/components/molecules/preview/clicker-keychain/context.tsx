@@ -108,9 +108,9 @@ const ClickerProvider = ({ product, filaments, design, children }: { product: Pr
 
   const getShareDraft = useCallback((): ShareDraft => {
     const image = getShareImage(mode) ?? product.photos[0]?.src
-    if (!text) return { title: product.name, image }
+    if (!text) return { title: product.name, productName: product.name, image }
     const params = compactParams({ t: text, k: keyFilament.id, h: housingFilament.id, l: letterFilament.id })
-    return { title: `${text} · ${product.name}`, image, design: { slug: product.slug, params } }
+    return { title: `${text} · ${product.name}`, productName: product.name, image, design: { slug: product.slug, params } }
   }, [text, keyFilament, housingFilament, letterFilament, product, mode, getShareImage])
 
   return <ClickerContext.Provider value={{

@@ -115,9 +115,9 @@ const NameKeychainProvider = ({ product, filaments, design, children }: { produc
   const getShareDraft = useCallback((): ShareDraft => {
     const name = text.trim()
     const image = getShareImage(mode) ?? product.photos[0]?.src
-    if (!name) return { title: product.name, image }
+    if (!name) return { title: product.name, productName: product.name, image }
     const params = compactParams({ t: name, f: font.key, b: bodyFilament.id, c: fontFilament.id, z: sizeParam(size) })
-    return { title: `${name} · ${product.name}`, image, design: { slug: product.slug, params } }
+    return { title: `${name} · ${product.name}`, productName: product.name, image, design: { slug: product.slug, params } }
   }, [text, font, bodyFilament, fontFilament, size, product, mode, getShareImage])
 
   return <NameKeychainContext.Provider value={{

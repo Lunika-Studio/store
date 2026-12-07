@@ -4,20 +4,21 @@ import { getFilaments } from '@/services/filament'
 import { getProduct } from '@/services/product'
 import { getShopSettings } from '@/services/shop'
 import { requestOrigin } from '@/utils/request'
+import { SHARE_CARD_DESCRIPTION, shareCardTitle } from '@/utils/share-copy'
 import { designQueryString } from '@/utils/share-design'
 import { MAINTENANCE_REDIRECT, isMaintenanceActive } from '@/utils/shop'
 import type { ProductPageProps } from '@/types/product'
 import PageContent from './_components/page-content'
 
-const PageProduct = ({ product, filaments, design, ogImage }: ProductPageProps) => {
+const PageProduct = ({ product, filaments, design, ogImage, ogTitle }: ProductPageProps) => {
   const title = `${product.seoTitle ?? product.name} | Lunika Studio`
   return <>
     <Head>
       <title>{title}</title>
       <meta name="description" content={product.description} />
       <meta property="og:type" content="website" />
-      <meta property="og:title" content={title} />
-      <meta property="og:description" content={product.description} />
+      <meta property="og:title" content={ogTitle ?? title} />
+      <meta property="og:description" content={ogTitle ? SHARE_CARD_DESCRIPTION : product.description} />
       <meta property="og:locale" content="id_ID" />
       <meta property="og:site_name" content="Lunika Studio" />
       {ogImage && <>
@@ -47,7 +48,8 @@ export const getServerSideProps: GetServerSideProps<ProductPageProps> = async ({
   const design = designQueryString(query)
   const origin = requestOrigin(req)
   const ogImage = result.data.hasCustomization && query.t && origin ? `${origin}/api/og/${encodeURIComponent(result.data.slug)}?${design}` : undefined
-  return { props: { product: result.data, filaments, ...(ogImage ? { ogImage } : {}) } }
+  const ogTitle = ogImage ? shareCardTitle(result.data.slug, typeof query.t === 'string' ? query.t : undefined) : undefined
+  return { props: { product: result.data, filaments, ...(ogImage ? { ogImage } : {}), ...(ogTitle ? { ogTitle } : {}) } }
 }
 
 export default PageProduct

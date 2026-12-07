@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { Spinner } from '@/components/ui/spinner'
 import { useShareLink } from '@/hooks/useShareLink'
 import type { ShareDraft } from '@/types/share'
+import { whatsappMessage } from '@/utils/share-copy'
 import ProductDrawer from './product-drawer'
 
 interface ShareSheetProps { open: boolean; draft: ShareDraft | null; onClose: () => void }
@@ -18,7 +19,7 @@ const ShareSheet = ({ open, draft, onClose }: ShareSheetProps) => {
   const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
   const title = draft?.title ?? ''
 
-  const openWhatsApp = () => window.open(`https://wa.me/?text=${encodeURIComponent(`${title} di Lunika Studio\n${url}`)}`, '_blank', 'noopener,noreferrer')
+  const openWhatsApp = () => window.open(`https://wa.me/?text=${encodeURIComponent(whatsappMessage(draft?.productName ?? title, draft?.design?.params.t, url))}`, '_blank', 'noopener,noreferrer')
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url)
@@ -29,7 +30,7 @@ const ShareSheet = ({ open, draft, onClose }: ShareSheetProps) => {
   }
   const shareNative = async () => {
     try {
-      await navigator.share({ title, url })
+      await navigator.share({ title, text: whatsappMessage(draft?.productName ?? title, draft?.design?.params.t, url), url })
     } catch (error) {
       if (!(error instanceof DOMException && error.name === 'AbortError')) toast.error('Tautan belum bisa dibagikan.')
     }
@@ -48,8 +49,8 @@ const ShareSheet = ({ open, draft, onClose }: ShareSheetProps) => {
       </div>
       <div className={canNativeShare ? 'grid grid-cols-3 gap-2' : 'grid grid-cols-2 gap-2'}>
         <button type="button" className={optionClass} disabled={!ready} onClick={openWhatsApp}><span className={`${circleClass} bg-[#25d366]`}><MessageCircle aria-hidden="true" className="size-6" /></span>WhatsApp</button>
-        <button type="button" className={optionClass} disabled={!ready} onClick={() => void copy()}><span className={`${circleClass} bg-secondary text-primary`}><Link2 aria-hidden="true" className="size-6" /></span>Salin tautan</button>
-        {canNativeShare && <button type="button" className={optionClass} disabled={!ready} onClick={() => void shareNative()}><span className={`${circleClass} bg-secondary text-primary`}><Share2 aria-hidden="true" className="size-6" /></span>Lainnya</button>}
+        <button type="button" className={optionClass} disabled={!ready} onClick={() => void copy()}><span className={`${circleClass} bg-primary`}><Link2 aria-hidden="true" className="size-6" /></span>Salin tautan</button>
+        {canNativeShare && <button type="button" className={optionClass} disabled={!ready} onClick={() => void shareNative()}><span className={`${circleClass} bg-primary`}><Share2 aria-hidden="true" className="size-6" /></span>Lainnya</button>}
       </div>
     </div>
   </ProductDrawer>

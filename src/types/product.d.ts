@@ -42,4 +42,4 @@ export interface Filament {
 
 /** `design`: desain dari tautan bagikan (teks, font, warna); kosong = desain bawaan. */
 export interface CustomizerProps { product: Product; filaments: Filament[]; design?: Record<string, string> }
-export interface ProductPageProps { product: Product; filaments: Filament[]; design?: Record<string, string>; ogImage?: string }
+export interface ProductPageProps { product: Product; filaments: Filament[]; design?: Record<string, string>; ogImage?: string; ogTitle?: string }

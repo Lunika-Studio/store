@@ -2,6 +2,8 @@ import type { GetServerSideProps } from 'next'
 import Head from 'next/head'
 import { getFilaments } from '@/services/filament'
 import { getProduct } from '@/services/product'
+import { getShopSettings } from '@/services/shop'
+import { MAINTENANCE_REDIRECT, isMaintenanceActive } from '@/utils/shop'
 import type { ProductPageProps } from '@/types/product'
 import PageContent from './_components/page-content'
 
@@ -26,6 +28,7 @@ PageProduct.flush = true
 
 export const getServerSideProps: GetServerSideProps<ProductPageProps> = async ({ params, res }) => {
   res.setHeader('Cache-Control', 'private, no-store')
+  if (isMaintenanceActive((await getShopSettings()).data)) return MAINTENANCE_REDIRECT
   const result = await getProduct(String(params?.slug ?? ''))
   if (!result.status) throw new Error(result.message)
   if (!result.data) return { notFound: true }

@@ -1,6 +1,7 @@
 import { Link2, MessageCircle, Share2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { useShareLink } from '@/hooks/useShareLink'
 import type { ShareDraft } from '@/types/share'
@@ -24,10 +25,16 @@ const ShareSheet = ({ open, draft, onClose }: ShareSheetProps) => {
   const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
   const title = draft?.title ?? ''
   const [imageFailed, setImageFailed] = useState(false)
+  const [loadedSrc, setLoadedSrc] = useState<string | undefined>()
   useEffect(() => setImageFailed(false), [shareId])
   // Gambar kartu = gambar yang diterima teman (nama, ukuran, harga, logo) begitu tautan jadi; sebelum itu atau bila gagal dimuat, tangkapan 3D.
   const previewImage = shareId && draft?.design && !imageFailed ? `/api/og/${encodeURIComponent(draft.design.slug)}?s=${encodeURIComponent(shareId)}` : draft?.image
   const message = whatsappMessage(draft?.productName ?? title, draft?.design?.params.t, url).trimEnd()
+
+  // Skeleton sampai tautan dan gambar kartu siap; tombol bagikan baru aktif setelah gambarnya berhasil dibuat dan dimuat.
+  const imageLoaded = Boolean(previewImage) && loadedSrc === previewImage
+  const canShare = ready && (imageLoaded || !previewImage)
+  const showSkeleton = !ready || (Boolean(previewImage) && !imageLoaded)
 
   const openWhatsApp = () => window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer')
   const copy = async () => {
@@ -49,7 +56,10 @@ const ShareSheet = ({ open, draft, onClose }: ShareSheetProps) => {
   return <ProductDrawer open={open} onClose={onClose} title="Bagikan" description="Bagikan tautan produk ini lewat WhatsApp, salin tautan, atau aplikasi lain.">
     <div className="grid gap-5">
       <div className="overflow-hidden rounded-2xl border bg-card">
-        {previewImage && <img className="aspect-[1200/630] w-full bg-secondary object-contain" src={previewImage} alt="" onError={() => setImageFailed(true)} />}
+        <div className="relative aspect-[1200/630] w-full bg-secondary">
+          {showSkeleton && <Skeleton className="absolute inset-0 rounded-none" role="status" aria-label="Membuat gambar" />}
+          {ready && previewImage && <img className={`absolute inset-0 size-full object-contain transition-opacity ${imageLoaded ? 'opacity-100' : 'opacity-0'}`} src={previewImage} alt="" onLoad={() => setLoadedSrc(previewImage)} onError={() => setImageFailed(true)} />}
+        </div>
         <div className="grid gap-1 p-3">
           <p className="font-bold">{title}</p>
           {ready
@@ -59,9 +69,9 @@ const ShareSheet = ({ open, draft, onClose }: ShareSheetProps) => {
         <p className="break-words border-t p-3 text-sm whitespace-pre-line">{renderMessage(message)}</p>
       </div>
       <div className={canNativeShare ? 'grid grid-cols-3 gap-2' : 'grid grid-cols-2 gap-2'}>
-        <button type="button" className={optionClass} disabled={!ready} onClick={openWhatsApp}><span className={`${circleClass} bg-[#25d366]`}><MessageCircle aria-hidden="true" className="size-6" /></span>WhatsApp</button>
-        <button type="button" className={optionClass} disabled={!ready} onClick={() => void copy()}><span className={`${circleClass} bg-primary`}><Link2 aria-hidden="true" className="size-6" /></span>Salin tautan</button>
-        {canNativeShare && <button type="button" className={optionClass} disabled={!ready} onClick={() => void shareNative()}><span className={`${circleClass} bg-primary`}><Share2 aria-hidden="true" className="size-6" /></span>Lainnya</button>}
+        <button type="button" className={optionClass} disabled={!canShare} onClick={openWhatsApp}><span className={`${circleClass} bg-[#25d366]`}><MessageCircle aria-hidden="true" className="size-6" /></span>WhatsApp</button>
+        <button type="button" className={optionClass} disabled={!canShare} onClick={() => void copy()}><span className={`${circleClass} bg-primary`}><Link2 aria-hidden="true" className="size-6" /></span>Salin tautan</button>
+        {canNativeShare && <button type="button" className={optionClass} disabled={!canShare} onClick={() => void shareNative()}><span className={`${circleClass} bg-primary`}><Share2 aria-hidden="true" className="size-6" /></span>Lainnya</button>}
       </div>
     </div>
   </ProductDrawer>

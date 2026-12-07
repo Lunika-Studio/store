@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { formatCurrency } from "@/utils/number";
+import { visibleOptions } from "@/utils/order-options";
 import { formatCountdown, orderStatusLabel } from "@/utils/order";
 import OrderProgress from "./order-progress";
 import { usePageContext } from "../_context";
@@ -302,7 +303,7 @@ const PageContent = () => {
                   {item.quantity} × {formatCurrency(item.unitPrice)}
                 </p>
                 <ul className="mt-2 text-muted-foreground">
-                  {item.options.map((option) => (
+                  {visibleOptions(item.options, item.customization).map((option) => (
                     <li key={option.label} className="flex items-center gap-2">
                       {option.color && (
                         <span

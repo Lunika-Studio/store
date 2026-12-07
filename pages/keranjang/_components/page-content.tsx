@@ -11,6 +11,7 @@ import type { CartItem } from '@/types/cart'
 import { CART_MAX_QUANTITY, cartCount, cartTotal, removeCartItem, updateCartQuantity } from '@/utils/cart'
 import { saveCheckoutSelection } from '@/utils/checkout'
 import { formatCurrency } from '@/utils/number'
+import { visibleOptions } from '@/utils/order-options'
 
 interface CartRowProps { item: CartItem; checked: boolean; onToggle: (id: string) => void }
 
@@ -40,7 +41,7 @@ const CartRow = ({ item, checked, onToggle }: CartRowProps) => {
       <Button className="-mt-1 -mr-1 size-8 shrink-0 [&_svg:not([class*='size-'])]:size-4" size="icon" variant="destructive" onClick={remove} aria-label={`Hapus ${item.name} dari keranjang`} title="Hapus"><Trash2 aria-hidden="true" /></Button>
     </div>
     <ul className="grid gap-0.5 text-sm text-muted-foreground" aria-label="Pilihan">
-      {item.options.map(option => <li key={option.label} className="flex items-center gap-1.5">
+      {visibleOptions(item.options, item.customization).map(option => <li key={option.label} className="flex items-center gap-1.5">
         {option.color && <span className="size-3.5 shrink-0 rounded-full border border-black/15" style={{ backgroundColor: option.color }} aria-hidden="true" />}
         <span className="wrap-anywhere">{option.label}: {option.value}</span>
       </li>)}

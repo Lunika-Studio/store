@@ -8,4 +8,4 @@ node_modules/
 .DS_Store
 
 # Karakter berlisensi pihak lain: hanya lokal, jangan di-commit (lihat utils/characters.ts)
-# public/models/characters/
+public/models/characters/

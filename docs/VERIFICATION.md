@@ -319,3 +319,9 @@ Perubahan sesi ini sudah didorong ke development: API e89dc25, dashboard cac45a1
 - API env Vercel: STORE_URL Preview=https://dev.lunikastudio.com, Production=https://lunikastudio.com. API Preview e89dc25 di-redeploy dengan env terbaru, deployment EwuJAtHgH2AQ43SC9Tdakqg4NF7d Ready dan memakai alias dev-api. Env Production tersimpan untuk deployment berikutnya; tidak merilis aplikasi terbaru ke Production.
 - PASS Chrome: domain dev baru menampilkan katalog. Apex menampilkan deployment produksi lama (masih bertuliskan Lulika, katalog error), sehingga HTTPS 200 tidak berarti siap go-live. Domain store.lunikastudio.com tidak ditemukan pada daftar domain project. Domain dev-store lama masih alias untuk mempertahankan tautan/cookie pesanan lama selama transisi; belum dilepas.
 - Default STORE_URL pada source API, contoh env dan tes email disesuaikan; typecheck/build dan 126 tes lulus. Perubahan source/docs lokal belum commit/push. MAINTENANCE_MODE juga masih lokal, belum dipasang ke deployment.
+
+## Judul accordion progres pesanan
+
+- Saat collapsed, pemicu menampilkan nomor/status aktif dan waktu; saat expanded, judul menjadi “Progres pesanan” sehingga status aktif tidak diulang di atas timeline. Accordion tetap bisa ditutup dan label aksesibel tetap menyebut status.
+- PASS: npm run typecheck, npm run build (production webpack), git diff --check. Pemeriksaan kode: nilai accordion dikendalikan state dan berubah melalui onValueChange; daftar tahapan/history tidak diubah.
+- Browser lokal belum diverifikasi ulang pada pemeriksaan ini karena Mac terkunci dan Chrome tidak tersedia. Tidak membuat atau mengubah pesanan untuk pengujian.

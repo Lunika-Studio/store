@@ -6,6 +6,7 @@ import type { PreviewCaptureRef } from '@/types/preview'
 import { createThumbnailCapture } from '../shared/capture-thumbnail'
 import { createHardwareKit, RING_RADIUS } from '../shared/keychain-hardware'
 import { getNameFont } from './utils/fonts'
+import { engraveNameBase } from './utils/stamped-base'
 import { BASE_THICKNESS, createNamePlate, LETTER_RAISE } from './utils/name-plate'
 
 export type ViewerStatus = 'loading' | 'ready' | 'error'
@@ -85,7 +86,7 @@ const NameViewer = ({ text, fontKey, bodyColor, fontColor, onStatus, onSize, cap
     light.position.set(50, 90, 140)
     scene.add(light)
 
-    const baseMaterial = new THREE.MeshStandardMaterial({ color: colorsRef.current.bodyColor, roughness: 0.5 })
+    const baseMaterial = new THREE.MeshStandardMaterial({ color: colorsRef.current.bodyColor, roughness: 0.5, vertexColors: true })
     const letterMaterial = new THREE.MeshStandardMaterial({ color: colorsRef.current.fontColor, roughness: 0.38 })
     // Gantungan berlapis cat dengan warna yang sama seperti huruf.
     const hardwareMaterial = new THREE.MeshStandardMaterial({ color: colorsRef.current.fontColor, metalness: 0.2, roughness: 0.32 })
@@ -144,10 +145,11 @@ const NameViewer = ({ text, fontKey, bodyColor, fontColor, onStatus, onSize, cap
         return
       }
       // Dasar dan huruf berbaring di bidang XY menghadap kamera; teks memanjang ke +x dari lubang telinga di titik asal.
-      const baseGeometry = new THREE.ExtrudeGeometry(plate.baseShapes, {
+      let baseGeometry: THREE.BufferGeometry = new THREE.ExtrudeGeometry(plate.baseShapes, {
         depth: BASE_THICKNESS - BASE_BEVEL * 2, bevelEnabled: true, bevelThickness: BASE_BEVEL, bevelSize: BASE_BEVEL, bevelSegments: 3, curveSegments: 8,
       })
       baseGeometry.translate(0, 0, BASE_BEVEL)
+      baseGeometry = engraveNameBase(baseGeometry, plate)
       const letterGeometry = new THREE.ExtrudeGeometry(plate.letterShapes, {
         depth: LETTER_RAISE - LETTER_BEVEL * 2 + 0.1, bevelEnabled: true, bevelThickness: LETTER_BEVEL, bevelSize: LETTER_BEVEL, bevelSegments: 2, curveSegments: 8,
       })

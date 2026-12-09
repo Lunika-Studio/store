@@ -40,7 +40,7 @@ const Frame = ({ title, size, price, details, photo, logo, children }: { title: 
         <div style={{ fontSize: 56, lineHeight: 1.1 }}>{title}</div>
         {size && <div style={{ fontSize: 30, color: MUTED, marginTop: 4 }}>{size}</div>}
       </div>
-      <img src={logo} width={240} height={80} style={{ width: 240, height: 80, objectFit: 'contain' }} />
+      <img src={logo} width={240} height={90} style={{ width: 240, height: 90, objectFit: 'contain' }} />
     </div>
     {photo
       ? <img src={photo} width={720} height={540} style={{ position: 'absolute', left: 240, top: 55, width: 720, height: 540, objectFit: 'contain' }} />

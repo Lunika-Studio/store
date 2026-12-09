@@ -1,5 +1,6 @@
 import dynamic from 'next/dynamic'
-import { Box, CaseSensitive, Images, Palette, Type } from 'lucide-react'
+import { CaseSensitive, Palette, Type } from 'lucide-react'
+import ModeThumbnail from '@/components/molecules/product/mode-thumbnail'
 import PhotoCarousel from '@/components/molecules/product/photo-carousel'
 import ProductFooter from '@/components/molecules/product/product-footer'
 import ProductStage from '@/components/molecules/product/product-stage'
@@ -31,9 +32,7 @@ const Content = () => {
       watermark={isCustom}
       infoActive={activeTab === 'info'}
       onInfo={() => toggleTab('info')}
-      actions={<Button className="size-11 rounded-full shadow-md" size="icon" variant="outline" onClick={toggleMode} aria-pressed={!isCustom} aria-label={isCustom ? 'Foto asli' : 'Kustomisasi'} title={isCustom ? 'Foto asli' : 'Kustomisasi'}>
-        {isCustom ? <Images aria-hidden="true" /> : <Box aria-hidden="true" />}
-      </Button>}
+      corner={<ModeThumbnail isCustom={isCustom} photos={product.photos} onToggle={toggleMode} />}
       floating={isCustom ? <>
         <Button className="h-11 rounded-full px-4 shadow-md" variant="outline" onClick={() => toggleTab('text')} aria-expanded={activeTab === 'text'}><Type aria-hidden="true" />Teks</Button>
         <Button className="h-11 rounded-full px-4 shadow-md" variant="outline" onClick={() => toggleTab('font')} aria-expanded={activeTab === 'font'}><CaseSensitive aria-hidden="true" />Font</Button>

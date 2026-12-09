@@ -15,6 +15,8 @@ interface ProductStageProps {
   actions?: ReactNode
   /** Kontrol melayang di kanan bawah. */
   floating?: ReactNode
+  /** Kontrol di kiri bawah, misalnya thumbnail pindah ke foto asli. */
+  corner?: ReactNode
   /** Watermark logo diagonal di atas visual (untuk tampilan 3D). */
   watermark?: boolean
   /** Visual utama: canvas 3D atau carousel foto. */
@@ -23,7 +25,7 @@ interface ProductStageProps {
 
 // Kerangka area visual produk: judul, ikon Info/layar penuh, dan slot untuk visual serta kontrol.
 // Butuh `--header-h` dan `--footer-h` dari `useStageVars` di elemen induk.
-const ProductStage = ({ title, subtitle, infoActive, onInfo, actions, floating, watermark = false, children }: ProductStageProps) => {
+const ProductStage = ({ title, subtitle, infoActive, onInfo, actions, floating, corner, watermark = false, children }: ProductStageProps) => {
   const stageRef = useRef<HTMLDivElement>(null)
   const [canFullscreen, setCanFullscreen] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
@@ -61,6 +63,7 @@ const ProductStage = ({ title, subtitle, infoActive, onInfo, actions, floating, 
       </Button>}
       {actions}
     </div>
+    {corner && <div className="absolute bottom-4 left-3">{corner}</div>}
     {floating && <div className="absolute right-3 bottom-4 flex flex-col gap-2">{floating}</div>}
   </div>
 }

@@ -18,7 +18,7 @@ const PageLayout = ({ children, flush = false }: PageLayoutProps) => {
   <div className="mx-auto min-h-dvh max-w-[700px] bg-background">
     <a className="absolute -top-24 left-3 z-10 bg-background p-3 focus:top-3" href="#konten">Lewati ke konten</a>
     <header id="site-header" className="flex items-center justify-between gap-4 bg-[#fdf6ee] px-4 py-4 min-[580px]:px-8">
-      <Link className="inline-flex min-h-11 shrink-0 items-center rounded-sm hover:opacity-80 active:translate-y-px" href={ROUTES.HOME} aria-label="Lunika Studio, beranda"><img src="/brand/lunika-horizontal-header.png" alt="Lunika Studio" width={2170} height={725} className="h-auto w-28 min-[580px]:w-32" fetchPriority="high" /></Link>
+      <Link className="inline-flex min-h-11 shrink-0 items-center rounded-sm hover:opacity-80 active:translate-y-px" href={ROUTES.HOME} aria-label="Lunika Studio, beranda"><img src="/brand/lunika-horizontal-header.png" alt="Lunika Studio" width={1378} height={515} className="h-auto w-28 min-[580px]:w-32" fetchPriority="high" /></Link>
       <Button asChild className="relative size-11 shrink-0" size="icon" variant="ghost">
         <Link href={ROUTES.CART} aria-label={count > 0 ? `Keranjang, ${count} barang` : 'Keranjang'} title="Keranjang">
           <ShoppingCart aria-hidden="true" className="size-6" />

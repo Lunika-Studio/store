@@ -325,3 +325,23 @@ Perubahan sesi ini sudah didorong ke development: API e89dc25, dashboard cac45a1
 - Saat collapsed, pemicu menampilkan nomor/status aktif dan waktu; saat expanded, judul menjadi “Progres pesanan” sehingga status aktif tidak diulang di atas timeline. Accordion tetap bisa ditutup dan label aksesibel tetap menyebut status.
 - PASS: npm run typecheck, npm run build (production webpack), git diff --check. Pemeriksaan kode: nilai accordion dikendalikan state dan berubah melalui onValueChange; daftar tahapan/history tidak diubah.
 - Browser lokal belum diverifikasi ulang pada pemeriksaan ini karena Mac terkunci dan Chrome tidak tersedia. Tidak membuat atau mengubah pesanan untuk pengujian.
+
+## 9 December 2026 — Approved logo replacement
+
+- Replaced horizontal and horizontal-header PNGs with the owner-approved logo: bold studio beneath lunika, both lines aligned left. Removed the old vertical PNG. Updated intrinsic dimensions and brand documentation.
+- Verified store/dashboard assets are byte-identical, PNG RGBA; existing icon and favicon bytes match Git HEAD unchanged. No active source references to the removed vertical asset remain. Email templates and API email logo configuration already point to the retained dashboard /brand/lunika-horizontal-header.png URL; the live image changes after deployment.
+- Node 24.22.2: npm run typecheck and npm run build passed. git diff --check passed.
+- Browser lokal http://localhost:3001/: logo header terlihat, transparan, dua baris rata kiri dan tidak terdistorsi. Katalog menampilkan error pengambilan data; alur katalog/checkout dan preview OG belum diuji end-to-end pada sesi ini.
+- Local verification only; no deployment or customer emails sent.
+
+
+## 9 December 2026 — engraved logo in store previews
+
+- PASS: 8 housing GLBs and 4 original character GLBs contain real recessed logo geometry. Depth is 0.2 mm for clicker housings and 0.4 mm for character backs. Bare housings remain unchanged because the character carries the logo.
+- PASS: GLTFLoader round-trip check for all 12 assets verifies original world bounds within 0.001 mm and finds the recessed floor at the expected depth. Character color layers retain their triangle counts, world bounds, and material colors. Run `node scripts/check-model-stamps.mjs` from the store checkout.
+- PASS: procedural name preview cuts the logo from its back cap and adds recessed walls/floor, preserving the front and original overall dimensions. Placement stays inside an inset of the actual plate and can scale/rotate for short names. A subtle floor vertex tint multiplies the selected body color to show cavity depth in the preview lighting.
+- PASS: 30 procedural cases (5 fonts × LUNIKA, I, O, ALUNA, B B, WIWIWIWIWI) retain bounds, contain finite coordinates and recessed floor geometry. Run `node --loader ./scripts/typescript-loader.mjs scripts/check-name-stamp.mjs`.
+- PASS: `npm run typecheck` and `npm run build` after integration.
+- Chrome localhost:3001 at the existing 390×844 device viewport rendered Name, Clicker, and Character pages with the new assets. Error-level browser log checks on Name and Clicker returned none. Name back was visually observed before the additional cavity tint.
+- LIMITED: automated mouse drag/click commands timed out, and native Chrome input reported no available window. Final back-side inspection after the cavity tint, all character selections, and gesture regression are not claimed as completed. Existing THREE.Clock deprecation warning remains unrelated to this change.
+- Original print .blend files remain separate from these web GLBs. No deployment, commit, or push was performed for this work.

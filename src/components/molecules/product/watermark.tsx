@@ -12,7 +12,7 @@ const Watermark = () => (
       {Array.from({ length: ROWS }, (_, row) => (
         <div key={row} className={cn('flex shrink-0 justify-center gap-10', row % 2 === 1 && 'translate-x-[100px]')}>
           {Array.from({ length: COLS }, (_, col) => (
-            <img key={col} className="h-10 w-auto shrink-0" src="/brand/lunika-horizontal-header.png" alt="" width={120} height={40} decoding="async" />
+            <img key={col} className="h-10 w-auto shrink-0" src="/brand/lunika-horizontal-header.png" alt="" width={1378} height={515} decoding="async" />
           ))}
         </div>
       ))}

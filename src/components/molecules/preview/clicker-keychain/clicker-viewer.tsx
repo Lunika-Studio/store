@@ -100,7 +100,7 @@ const ClickerViewer = ({ text, keyColor, housingColor, letterColor, character = 
     light.position.set(50, 90, 140)
     scene.add(light)
 
-    const housingMaterial = new THREE.MeshStandardMaterial({ color: colorsRef.current.housingColor, roughness: 0.5 })
+    const housingMaterial = new THREE.MeshStandardMaterial({ color: colorsRef.current.housingColor, roughness: 0.5, vertexColors: true })
     const keyMaterial = new THREE.MeshStandardMaterial({ color: colorsRef.current.keyColor, roughness: 0.42 })
     const letterMaterial = new THREE.MeshStandardMaterial({ color: colorsRef.current.letterColor, roughness: 0.34 })
     // Gantungan berlapis cat (enamel) dengan warna yang sama seperti rumah, jadi sedikit mengilap tapi tidak seperti logam polos.

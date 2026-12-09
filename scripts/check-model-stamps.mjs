@@ -13,6 +13,7 @@ const checks = []
 const root = new URL('../', import.meta.url)
 for (const file of [
   ...Array.from({ length: 8 }, (_, i) => `clicker/housing-${i + 1}.glb`),
+  ...Array.from({ length: 7 }, (_, i) => `clicker/housing-nolug-${i + 1}.glb`),
   ...['beruang', 'kelinci', 'kodok', 'kucing'].map(
     (name) => `characters/${name}.glb`,
   ),
@@ -48,6 +49,7 @@ for (const file of [
     normal = new THREE.Vector3()
   const depth = file.startsWith('characters') ? 0.4 : 0.2
   let floor = 0
+  const floorBounds = new THREE.Box3()
   for (let i = 0; i < positions.count; i++) {
     point.fromBufferAttribute(positions, i).applyMatrix4(body.matrixWorld)
     normal.fromBufferAttribute(normals, i).applyNormalMatrix(normalMatrix)
@@ -56,9 +58,23 @@ for (const file of [
         Number.isFinite(point.y) &&
         Number.isFinite(point.z),
     )
-    if (Math.abs(point.y - depth) < 0.0001 && normal.y < -0.99) floor++
+    if (Math.abs(point.y - depth) < 0.0001 && normal.y < -0.99) {
+      floor++
+      floorBounds.expandByPoint(point)
+    }
   }
-  assert(floor > 100, file + ' missing engraved floor')
+  if (file.startsWith('characters'))
+    assert.equal(floor, 0, file + ' still has a character-head stamp')
+  else assert(floor > 100, file + ' missing engraved floor')
+  if (file.includes('housing-nolug-')) {
+    const stampCenter = floorBounds.getCenter(new THREE.Vector3())
+    const housingCenter = b.getCenter(new THREE.Vector3())
+    assert(
+      Math.abs(stampCenter.x - housingCenter.x) < 0.05 &&
+        Math.abs(stampCenter.z - housingCenter.z) < 0.05,
+      file + ' stamp is not centered',
+    )
+  }
   if (file.startsWith('characters'))
     before.scene.traverse((old) => {
       if (!old.isMesh || old.name === 'blok') return

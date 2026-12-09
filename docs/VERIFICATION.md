@@ -345,3 +345,12 @@ Perubahan sesi ini sudah didorong ke development: API e89dc25, dashboard cac45a1
 - Chrome localhost:3001 at the existing 390×844 device viewport rendered Name, Clicker, and Character pages with the new assets. Error-level browser log checks on Name and Clicker returned none. Name back was visually observed before the additional cavity tint.
 - LIMITED: automated mouse drag/click commands timed out, and native Chrome input reported no available window. Final back-side inspection after the cavity tint, all character selections, and gesture regression are not claimed as completed. Existing THREE.Clock deprecation warning remains unrelated to this change.
 - Original print .blend files remain separate from these web GLBs. No deployment, commit, or push was performed for this work.
+
+
+## 9 December 2026 — Character trademark centered on housing
+
+- User correction: place the Character Keychain trademark in the middle of the button housing, matching Clicker Keychain, and remove the mark from the animal back.
+- Updated all 7 housing-nolug GLBs with a centered 20 mm logo recessed 0.2 mm. The 4 original character GLBs now have plain backs. Updated cache versions and applied the same cavity-floor tint to both housing families.
+- PASS: 19 GLB checks. Each bare housing's engraved-floor bounding center agrees with the housing center in X/Z within 0.05 mm; characters contain no 0.4 mm engraved floor. Bounds and colored layers remain unchanged.
+- PASS: typecheck and production build. Seven modified housing meshes also pass Blender's print QA profile.
+- PASS Chrome localhost:3001: used native Chrome drag to rotate the full Character Keychain; observed the plain animal back and the engraved logo centered on the housing. Browser error-level log was empty. CDP drag still timed out, but native input completed the visual check.

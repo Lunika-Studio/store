@@ -19,7 +19,7 @@ const loader = new GLTFLoader()
 
 // Kerangka GLB: sumbu panjang di x dan telinga di -x. Viewer memanjangkan rumah di sumbu z dengan telinga di -z.
 const loadGeometries = async (file: string) => {
-  const gltf = await loader.loadAsync(`${MODEL_PATH}/${file}?v=stamp-20261209`)
+  const gltf = await loader.loadAsync(`${MODEL_PATH}/${file}?v=stamp-20261209-center`)
   gltf.scene.updateMatrixWorld(true)
   const result = new Map<string, THREE.BufferGeometry>()
   gltf.scene.traverse(node => {
@@ -56,10 +56,8 @@ export const loadHousingGeometry = async (cells: number, bare = false) => {
   const position = geometry.getAttribute('position')
   const normal = geometry.getAttribute('normal')
   const colors = new Float32Array(position.count * 3).fill(1)
-  if (!bare) {
-    for (let i = 0; i < position.count; i += 1) {
-      if (Math.abs(position.getY(i) - 0.2) < 0.0001 && normal.getY(i) < -0.99) colors.fill(0.65, i * 3, i * 3 + 3)
-    }
+  for (let i = 0; i < position.count; i += 1) {
+    if (Math.abs(position.getY(i) - 0.2) < 0.0001 && normal.getY(i) < -0.99) colors.fill(0.65, i * 3, i * 3 + 3)
   }
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
   return geometry
@@ -72,22 +70,13 @@ export interface CharacterModel {
 
 /** Model karakter (beberapa lapis berwarna, bahan dari berkas) dalam kerangka yang sama dengan rumah: ujung badan di z = 0, menjulur ke -z. */
 export const loadCharacterModel = async (path: string): Promise<CharacterModel> => {
-  const gltf = await loader.loadAsync(`${path}?v=stamp-20261209`)
+  const gltf = await loader.loadAsync(`${path}?v=stamp-20261209-center`)
   gltf.scene.updateMatrixWorld(true)
   gltf.scene.traverse(node => {
     if (!(node instanceof THREE.Mesh) || node.name !== 'blok') return
     const geometry = node.geometry as THREE.BufferGeometry
     const position = geometry.getAttribute('position')
-    const normal = geometry.getAttribute('normal')
-    const normalMatrix = new THREE.Matrix3().getNormalMatrix(node.matrixWorld)
-    const point = new THREE.Vector3()
-    const direction = new THREE.Vector3()
     const colors = new Float32Array(position.count * 3).fill(1)
-    for (let i = 0; i < position.count; i += 1) {
-      point.fromBufferAttribute(position, i).applyMatrix4(node.matrixWorld)
-      direction.fromBufferAttribute(normal, i).applyNormalMatrix(normalMatrix)
-      if (Math.abs(point.y - 0.4) < 0.0001 && direction.y < -0.99) colors.fill(0.65, i * 3, i * 3 + 3)
-    }
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
   })
   const group = new THREE.Group()

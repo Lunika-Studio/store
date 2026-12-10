@@ -17,7 +17,7 @@ import { formatClickerSize } from './utils/dimensions'
 const ClickerViewer = dynamic(() => import('./clicker-viewer'), { ssr: false })
 
 const Content = () => {
-  const { product, text, keyColor, housingColor, letterColor, status, mode, activeTab, price, setStatus, toggleMode, toggleTab, handleCta, captureRef, getShareDraft, characters, character, colorsLocked } = useClickerContext()
+  const { product, text, keyColor, housingColor, letterColor, status, mode, activeTab, price, setStatus, toggleMode, designImage, toggleTab, handleCta, captureRef, getShareDraft, characters, character, colorsLocked } = useClickerContext()
   const { footerRef, style } = useStageVars()
   const isCustom = mode === 'custom'
   const hasText = text.length > 0
@@ -25,11 +25,11 @@ const Content = () => {
   return <div style={style}>
     <ProductStage
       title={product.name}
-      subtitle={isCustom && hasText ? formatClickerSize(text.length, character) : undefined}
+      subtitle={hasText ? formatClickerSize(text.length, character) : undefined}
       watermark={isCustom}
       infoActive={activeTab === 'info'}
       onInfo={() => toggleTab('info')}
-      corner={<ModeThumbnail isCustom={isCustom} photos={product.photos} onToggle={toggleMode} />}
+      corner={<ModeThumbnail isCustom={isCustom} photos={product.photos} designImage={designImage} hangerShare={0.29} onToggle={toggleMode} />}
       floating={isCustom ? <>
         {characters.length > 0 && <Button className="h-11 rounded-full px-4 shadow-md" variant="outline" onClick={() => toggleTab('character')} aria-expanded={activeTab === 'character'}><Smile aria-hidden="true" />Karakter</Button>}
         <Button className="h-11 rounded-full px-4 shadow-md" variant="outline" onClick={() => toggleTab('text')} aria-expanded={activeTab === 'text'}><Type aria-hidden="true" />Teks</Button>

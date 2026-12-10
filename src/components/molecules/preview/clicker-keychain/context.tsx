@@ -50,6 +50,8 @@ interface ClickerContextValue {
   price: number
   closeDrawer: () => void
   toggleMode: () => void
+  /** Snapshot desain terakhir, untuk thumbnail "3D" saat mode foto. */
+  designImage?: string
   setStatus: (status: ViewerStatus) => void
   setKeyColor: (filamentId: string) => void
   setHousingColor: (filamentId: string) => void
@@ -82,7 +84,7 @@ const ClickerProvider = ({ product, filaments, design, variant = 'clicker', chil
   const [status, setStatus] = useState<ViewerStatus>('loading')
   const [activeTab, setActiveTab] = useState<OptionTab | null>(null)
   const [mode, setMode] = useState<ViewMode>('custom')
-  const { captureRef, rememberPreview, getPreviewImage, getShareImage } = usePreviewSnapshot()
+  const { captureRef, rememberPreview, getPreviewImage, getShareImage, rememberedImage: designImage } = usePreviewSnapshot()
   const price = useMemo(() => clickerPrice(product, text.length), [product, text.length])
 
   // Teks hanya berubah lewat dua fungsi ini (papan ketik di drawer atau papan ketik fisik), jadi selalu A–Z/0–9 dan maksimal MAX_LENGTH.
@@ -166,7 +168,7 @@ const ClickerProvider = ({ product, filaments, design, variant = 'clicker', chil
     variant, maxLength, characters, character, setCharacter,
     captureRef,
     product, filaments, text, keyFilament, housingFilament, letterFilament, keyColor: character?.colors.keycap ?? keyFilament.colorHex, housingColor: character?.colors.house ?? housingFilament.colorHex, letterColor: character?.colors.letter ?? letterFilament.colorHex, colorsLocked: variant === 'character' && character !== null, status, activeTab, mode, price,
-    closeDrawer, toggleMode, setStatus, setKeyColor, setHousingColor, setLetterColor, typeChar, deleteChar, toggleTab, handleCta, getShareDraft,
+    closeDrawer, toggleMode, designImage, setStatus, setKeyColor, setHousingColor, setLetterColor, typeChar, deleteChar, toggleTab, handleCta, getShareDraft,
   }}>{children}</ClickerContext.Provider>
 }
 

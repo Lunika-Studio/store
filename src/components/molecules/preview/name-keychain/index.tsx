@@ -18,7 +18,7 @@ const NameViewer = dynamic(() => import('./name-viewer'), { ssr: false })
 const cm = new Intl.NumberFormat('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
 const Content = () => {
-  const { product, text, font, bodyFilament, fontFilament, size, status, mode, activeTab, price, setStatus, setSize, toggleMode, toggleTab, handleCta, captureRef, getShareDraft } = useNameKeychainContext()
+  const { product, text, font, bodyFilament, fontFilament, size, status, mode, activeTab, price, setStatus, setSize, toggleMode, designImage, toggleTab, handleCta, captureRef, getShareDraft } = useNameKeychainContext()
   const { footerRef, style } = useStageVars()
   const isCustom = mode === 'custom'
   const name = text.trim()
@@ -28,11 +28,11 @@ const Content = () => {
   return <div style={style}>
     <ProductStage
       title={product.name}
-      subtitle={isCustom && hasText && size ? `± ${cm.format(size.length / 10)} × ${cm.format(size.width / 10)} × ${cm.format(size.height / 10)} cm` : undefined}
+      subtitle={hasText && size ? `± ${cm.format(size.length / 10)} × ${cm.format(size.width / 10)} × ${cm.format(size.height / 10)} cm` : undefined}
       watermark={isCustom}
       infoActive={activeTab === 'info'}
       onInfo={() => toggleTab('info')}
-      corner={<ModeThumbnail isCustom={isCustom} photos={product.photos} onToggle={toggleMode} />}
+      corner={<ModeThumbnail isCustom={isCustom} photos={product.photos} designImage={designImage} onToggle={toggleMode} />}
       floating={isCustom ? <>
         <Button className="h-11 rounded-full px-4 shadow-md" variant="outline" onClick={() => toggleTab('text')} aria-expanded={activeTab === 'text'}><Type aria-hidden="true" />Teks</Button>
         <Button className="h-11 rounded-full px-4 shadow-md" variant="outline" onClick={() => toggleTab('font')} aria-expanded={activeTab === 'font'}><CaseSensitive aria-hidden="true" />Font</Button>

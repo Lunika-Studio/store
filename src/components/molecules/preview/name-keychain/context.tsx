@@ -37,6 +37,8 @@ interface NameKeychainContextValue {
   price: number
   closeDrawer: () => void
   toggleMode: () => void
+  /** Snapshot desain terakhir, untuk thumbnail "3D" saat mode foto. */
+  designImage?: string
   setStatus: (status: ViewerStatus) => void
   setSize: (size: NameSize | null) => void
   setFontKey: (key: string) => void
@@ -63,7 +65,7 @@ const NameKeychainProvider = ({ product, filaments, design, children }: { produc
   const [status, setStatus] = useState<ViewerStatus>('loading')
   const [activeTab, setActiveTab] = useState<OptionTab | null>(null)
   const [mode, setMode] = useState<ViewMode>('custom')
-  const { captureRef, rememberPreview, getPreviewImage, getShareImage } = usePreviewSnapshot()
+  const { captureRef, rememberPreview, getPreviewImage, getShareImage, rememberedImage: designImage } = usePreviewSnapshot()
   const byId = useCallback((id: string) => filaments.find(item => item.id === id) ?? filaments[0], [filaments])
   const bodyFilament = byId(bodyId)
   const fontFilament = byId(fontColorId)
@@ -123,7 +125,7 @@ const NameKeychainProvider = ({ product, filaments, design, children }: { produc
   return <NameKeychainContext.Provider value={{
     captureRef,
     product, filaments, text, font, bodyFilament, fontFilament, size, status, activeTab, mode, price,
-    closeDrawer, toggleMode, setStatus, setSize, setFontKey, setBodyColor, setFontColor, typeChar, deleteChar, toggleTab, handleCta, getShareDraft,
+    closeDrawer, toggleMode, designImage, setStatus, setSize, setFontKey, setBodyColor, setFontColor, typeChar, deleteChar, toggleTab, handleCta, getShareDraft,
   }}>{children}</NameKeychainContext.Provider>
 }
 
